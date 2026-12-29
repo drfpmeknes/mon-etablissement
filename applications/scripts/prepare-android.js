@@ -13,6 +13,16 @@ const dest = path.join(apps, 'android', 'app', 'src', 'main', 'java', 'ma', 'drf
 fs.mkdirSync(dest, { recursive: true });
 fs.copyFileSync(path.join(apps, 'android-natif', 'MainActivity.java'), path.join(dest, 'MainActivity.java'));
 
+// Numéro de version affiché par Android (celui de la page), et numéro interne qui augmente à chaque compilation :
+// sans lui, Android refuse d'installer une nouvelle version par-dessus l'ancienne.
+const gradle = path.join(apps, 'android', 'app', 'build.gradle');
+let g = fs.readFileSync(gradle, 'utf8');
+const nom = JSON.parse(fs.readFileSync(path.join(apps, 'package.json'), 'utf8')).version, numero = parseInt(process.env.GITHUB_RUN_NUMBER || '', 10) || Math.floor(Date.now() / 60000);
+if (!/versionCode\s+\d+/.test(g) || !/versionName\s+"[^"]*"/.test(g)) throw new Error('versionCode / versionName introuvables dans app/build.gradle');
+g = g.replace(/versionCode\s+\d+/, 'versionCode ' + numero).replace(/versionName\s+"[^"]*"/, 'versionName "' + nom + '"');
+fs.writeFileSync(gradle, g);
+console.log('Version Android : ' + nom + ' (' + numero + ')');
+
 // Couleur de la barre d'état et de navigation (sarcelle du thème Cabinet)
 const styles = path.join(apps, 'android', 'app', 'src', 'main', 'res', 'values', 'styles.xml');
 if (fs.existsSync(styles)) {

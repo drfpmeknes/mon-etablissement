@@ -21,6 +21,11 @@
     }
   } catch (e) { /* rien */ }
 
+  // ── Windows (Electron) : window.prompt() n'y existe pas ───────────────
+  if (window.electronApp && window.electronApp.demander) {
+    window.prompt = function (question, defaut) { return window.electronApp.demander(question, defaut); };
+  }
+
   // ── Windows (Electron) : impression avec la bonne orientation ─────────
   // Les pages d'impression (État des inscriptions, listes…) demandent
   // « A4 paysage » en CSS, mais l'impression Windows partait en portrait et

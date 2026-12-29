@@ -1,5 +1,6 @@
 name: Applications Windows et Android
 
+# Se lance tout seul quand index.html, une image ou le dossier « applications » change, ou à la main (Run workflow).
 on:
   push:
     branches: [ main, 'claude/**' ]
@@ -11,17 +12,41 @@ on:
       - '.github/workflows/applications.yml'
   workflow_dispatch:
 
+concurrency: # deux dépôts de suite : seul le dernier est compilé
+  group: applications-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
+  page:
+    name: Vérifier la page
+    runs-on: ubuntu-latest
+    outputs:
+      presente: ${{ steps.voir.outputs.presente }}
+    steps:
+      - uses: actions/checkout@v5
+      # « Delete index.html » puis « Add files » : entre les deux il n'y a rien à compiler, ce n'est pas une erreur
+      - id: voir
+        run: |
+          if [ -f index.html ] && tail -c 200 index.html | grep -qi '</html>'; then echo "presente=oui" >> "$GITHUB_OUTPUT"; else echo "presente=non" >> "$GITHUB_OUTPUT"; echo "index.html absent ou incomplet : rien à compiler."; fi
+
   android:
     name: Android (APK)
+    needs: page
+    if: needs.page.outputs.presente == 'oui'
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: applications
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      ANDROID_CLE: ${{ secrets.ANDROID_CLE }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # la date de index.html est lue dans l'historique
 
       - uses: actions/setup-node@v5
         with:
@@ -36,10 +61,15 @@ jobs:
 
       # Le SDK Android est déjà installé sur les machines GitHub (ubuntu-latest)
 
+      # Clé de signature stable (facultative) : avec elle, une nouvelle version s'installe par-dessus l'ancienne
+      - name: Clé de signature
+        if: env.ANDROID_CLE != ''
+        run: mkdir -p ~/.android && printf '%s' "$ANDROID_CLE" | tr -d ' \r\n' | base64 -d > ~/.android/debug.keystore
+
       - name: Installer les dépendances
         run: npm ci
 
-      - name: Préparer le projet Android (thème Cabinet, icônes, code natif)
+      - name: Préparer le projet Android (page, icônes, code natif)
         run: npm run build:android
 
       - name: Compiler l'APK
@@ -55,9 +85,12 @@ jobs:
         with:
           name: EduManagerPro-Android
           path: applications/EduManagerPro.apk
+          if-no-files-found: error
 
   windows:
     name: Windows (EXE)
+    needs: page
+    if: needs.page.outputs.presente == 'oui'
     runs-on: windows-latest
     defaults:
       run:
@@ -66,6 +99,8 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v5
         with:
@@ -82,5 +117,41 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: EduManagerPro-Windows
-          path: |
-            applications/dist/*.exe
+          path: applications/dist/*.exe
+          if-no-files-found: error
+
+  # Page de téléchargement permanente : https://github.com/drfpmeknes/mon-etablissement/releases/latest
+  # Depuis une branche « claude/… » : une version d'essai, à part (releases/tag/essai). Le site et la page permanente ne changent pas.
+  # (les « Artifacts » ci-dessus disparaissent au bout de 90 jours et demandent un compte GitHub)
+  publier:
+    name: Publier les fichiers à télécharger
+    needs: [ android, windows ]
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/claude/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: fichiers
+          merge-multiple: true
+      - name: Publier
+        run: |
+          set -e
+          cd fichiers
+          mv EduManagerPro-Installation-*.exe EduManagerPro-Installation.exe
+          mv EduManagerPro-Portable-*.exe EduManagerPro-Portable.exe
+          ls -la
+          VERSION=$(grep -oE "const APP_VERSION = '[0-9.]+'" ../index.html | grep -oE "[0-9.]+")
+          printf '%s\n' "**Windows** : téléchargez \`EduManagerPro-Installation.exe\` et ouvrez-le. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur *Informations complémentaires*, puis *Exécuter quand même*." "" "\`EduManagerPro-Portable.exe\` s'ouvre sans installation (clé USB)." "" "**Android** : ouvrez \`EduManagerPro.apk\` sur le téléphone et autorisez l'installation." "" "Ensuite, l'application se met à jour toute seule quand la page du site change." > ../notes.md
+          if [ "$GITHUB_REF" = refs/heads/main ]; then NOM=applications; TITRE="EduManager Pro $VERSION — Windows et Android"; SORTE=--latest
+          else NOM=essai; TITRE="EduManager Pro $VERSION — ESSAI, à ne pas distribuer"; SORTE=--prerelease; fi
+          if gh release view "$NOM" >/dev/null 2>&1; then
+            gh release upload "$NOM" *.exe *.apk --clobber
+            gh release edit "$NOM" --title "$TITRE" --notes-file ../notes.md $SORTE
+          else
+            gh release create "$NOM" *.exe *.apk --title "$TITRE" --notes-file ../notes.md $SORTE --target "$GITHUB_SHA"
+          fi

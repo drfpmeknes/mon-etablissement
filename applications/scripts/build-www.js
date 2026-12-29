@@ -1,53 +1,47 @@
-// Prépare le dossier applications/www à partir de l'index.html du site :
-// copie l'application (le thème « Cabinet » est déjà dans index.html), puis
-// y ajoute les bibliothèques embarquées et les adaptations Windows / Android.
-// Le site web (index.html à la racine) n'est pas modifié.
+// Prépare le dossier applications/www à partir de l'index.html du site (qui n'est pas modifié) :
+//   index.html = petite page d'ouverture ; page.html = l'application, avec ses bibliothèques embarquées.
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
+const P = require('../theme/preparer.js');
 
 const racine = path.resolve(__dirname, '..', '..');
 const apps = path.resolve(__dirname, '..');
 const www = path.join(apps, 'www');
 
 fs.rmSync(www, { recursive: true, force: true });
-fs.mkdirSync(www, { recursive: true });
-
-// Fichiers du site à embarquer (images utilisées par l'application)
-for (const f of fs.readdirSync(racine)) {
-  if (/\.(png|jpe?g|svg|webp|ico)$/i.test(f) || f === 'manifest.json') {
-    fs.copyFileSync(path.join(racine, f), path.join(www, f));
-  }
-}
-for (const f of ['app-runtime.js']) {
-  fs.copyFileSync(path.join(apps, 'theme', f), path.join(www, f));
-}
-
-let html = fs.readFileSync(path.join(racine, 'index.html'), 'utf8');
-
-// Bibliothèques embarquées dans l'application (au lieu des CDN) : l'appli
-// démarre et fonctionne en mode hors-ligne même sans Internet.
-const libs = {
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js': '@supabase/supabase-js/dist/umd/supabase.js',
-  'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js': '@emailjs/browser/dist/email.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js': 'xlsx/dist/xlsx.full.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js': 'jszip/dist/jszip.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js': 'jspdf/dist/jspdf.umd.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js': 'html2canvas/dist/html2canvas.min.js'
-};
 fs.mkdirSync(path.join(www, 'libs'), { recursive: true });
-for (const [url, rel] of Object.entries(libs)) {
+
+// Images du site utilisées par l'application
+for (const f of fs.readdirSync(racine)) if (/\.(png|jpe?g|svg|webp|ico)$/i.test(f)) fs.copyFileSync(path.join(racine, f), path.join(www, f));
+if (fs.existsSync(path.join(racine, 'icons'))) fs.cpSync(path.join(racine, 'icons'), path.join(www, 'icons'), { recursive: true });
+fs.copyFileSync(path.join(apps, 'assets', 'icon.png'), path.join(www, 'icone.png'));
+for (const f of ['app-runtime.js', 'preparer.js', 'maj.js', 'demarrage.js']) fs.copyFileSync(path.join(apps, 'theme', f), path.join(www, f));
+
+// Bibliothèques embarquées : l'application démarre et fonctionne sans Internet
+const sources = {
+  'supabase.js': '@supabase/supabase-js/dist/umd/supabase.js', 'email.min.js': '@emailjs/browser/dist/email.min.js', 'xlsx.full.min.js': 'xlsx/dist/xlsx.full.min.js',
+  'jszip.min.js': 'jszip/dist/jszip.min.js', 'jspdf.umd.min.js': 'jspdf/dist/jspdf.umd.min.js', 'html2canvas.min.js': 'html2canvas/dist/html2canvas.min.js'
+};
+const presentes = [];
+for (const [nom, rel] of Object.entries(sources)) {
   const src = path.join(apps, 'node_modules', rel);
-  if (!html.includes(url)) continue;
-  if (!fs.existsSync(src)) { console.warn('⚠ ' + rel + ' absent : CDN conservé'); continue; }
-  const local = 'libs/' + path.basename(rel);
-  fs.copyFileSync(src, path.join(www, local));
-  html = html.split(url).join(local);
+  if (!fs.existsSync(src)) { console.warn('⚠ ' + rel + ' absent : adresse Internet conservée'); continue; }
+  fs.copyFileSync(src, path.join(www, 'libs', nom)); presentes.push(nom);
 }
 
-// Juste après <meta charset> (qui doit rester dans les premiers octets du fichier)
-const ancre = html.includes('<meta charset="UTF-8">') ? '<meta charset="UTF-8">' : '<head>';
-if (!html.includes(ancre)) throw new Error('Balise <head> introuvable dans index.html');
-html = html.replace(ancre, ancre + '\n<script src="app-runtime.js"></script>');
+const html = fs.readFileSync(path.join(racine, 'index.html'), 'utf8');
+const version = P.version(html);
+if (!version) throw new Error('index.html incomplet ou sans numéro de version (const APP_VERSION)');
+let date = Date.now(); // date du dernier dépôt de index.html : sert à savoir si le site a une page plus récente
+try { date = Number(execSync('git log -1 --format=%ct -- index.html', { cwd: racine, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()) * 1000 || date; } catch (e) { /* hors dépôt git */ }
+const infos = { version, date, empreinte: P.empreinte(html) };
+fs.writeFileSync(path.join(www, 'page.html'), P.preparer(html, infos, presentes));
+fs.writeFileSync(path.join(www, 'livree.js'), 'window.EDUM_LIVREE=' + JSON.stringify(infos) + ';\n');
+fs.copyFileSync(path.join(apps, 'theme', 'ouverture.html'), path.join(www, 'index.html'));
 
-fs.writeFileSync(path.join(www, 'index.html'), html);
-console.log('applications/www prêt (' + Math.round(html.length / 1024) + ' Ko)');
+// Le numéro de l'application est celui de la page (3.0 → 3.0.0)
+const pkg = path.join(apps, 'package.json'), j = JSON.parse(fs.readFileSync(pkg, 'utf8'));
+j.version = version.split('.').concat('0', '0').slice(0, 3).join('.');
+fs.writeFileSync(pkg, JSON.stringify(j, null, 2) + '\n');
+console.log('applications/www prêt — version ' + version + ' (' + Math.round(html.length / 1024) + ' Ko), bibliothèques : ' + presentes.join(', '));
