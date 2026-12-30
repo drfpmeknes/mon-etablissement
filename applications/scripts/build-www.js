@@ -30,7 +30,8 @@ for (const [nom, rel] of Object.entries(sources)) {
   fs.copyFileSync(src, path.join(www, 'libs', nom)); presentes.push(nom);
 }
 
-const html = fs.readFileSync(path.join(racine, 'index.html'), 'utf8');
+// Sur les machines Windows de GitHub, git change les fins de ligne : sans cela, l'application croirait que le site a une autre page
+const html = fs.readFileSync(path.join(racine, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 const version = P.version(html);
 if (!version) throw new Error('index.html incomplet ou sans numéro de version (const APP_VERSION)');
 let date = Date.now(); // date du dernier dépôt de index.html : sert à savoir si le site a une page plus récente
