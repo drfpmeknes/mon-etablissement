@@ -85,7 +85,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title id="page-title">EduManager Pro v3.0</title>
+<title id="page-title">EduManager Pro v3.0.1</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ══════════════════════════════════════════════════
@@ -2860,8 +2860,8 @@ html.app-cabinet #supa-loading > div{
                   📨 Message groupe
                 </button>
                 
-                <button class="btn btn-s btn-sm" onclick="printEtatInscriptions()" title="État des inscriptions officiel (modèle Ministère)">📋 État inscriptions</button>
-                <button class="btn btn-word btn-sm" onclick="printEtatInscriptions(true)" title="Exporter en Word (.doc)">📄 Export Word</button>
+                <button class="btn btn-s btn-sm" onclick="choisirEtatInscriptions()" title="État des inscriptions officiel (modèle Ministère)">📋 État inscriptions</button>
+                <button class="btn btn-word btn-sm" onclick="choisirEtatInscriptions()" title="État des inscriptions en Word (.doc)">📄 Export Word</button>
                 <button class="btn btn-excel btn-sm" onclick="openExportStagModal()">📊 Excel personnalisé</button>
                 <button class="btn btn-excel btn-sm" onclick="exportStagiairesEduManager()" title="Exporter au format EduManager — réutilisable pour import dans un autre établissement">📋 Export EduManager</button>
                 <button class="btn btn-s btn-sm" onclick="openCentreDocs()" title="Centre de documents — consulter et télécharger les dossiers">📁 Dossiers</button>
@@ -3937,6 +3937,7 @@ html.app-cabinet #supa-loading > div{
                   </div>
                   <div style="flex:1;display:flex;flex-direction:column;gap:10px">
                     <div class="fg" style="margin:0"><label>Intitulé du Ministère <span style="font-size:10px;color:var(--tx2)">(apparaît sur les documents officiels)</span></label><input id="p-ministere" placeholder="Ex: Ministère de l'Education Nationale et de la formation Professionnelle"></div>
+                    <div class="fg" style="margin:0"><label>Délégation <span style="font-size:10px;color:var(--tx2)">(apparaît sur les documents officiels)</span></label><input id="p-delegation" placeholder="Ex: Délégation Régionale de la Formation Professionnelle Meknès"></div>
                   </div>
                 </div>
                 <div class="fr">
@@ -6168,7 +6169,7 @@ html.app-cabinet #supa-loading > div{
       <!-- Infos version -->
       <div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--bd)">
         <div style="font-size:11px;color:var(--tx3)">
-          <span style="font-weight:700;color:var(--tx2)">EduManager Pro</span> — Version <span id="version-app">3.0</span> · Maroc Formation Professionnelle<br>
+          <span style="font-weight:700;color:var(--tx2)">EduManager Pro</span> — Version <span id="version-app">3.0.1</span> · Maroc Formation Professionnelle<br>
           <span style="font-size:10px">© 2024-2026 · Tous droits réservés · Développé pour les établissements de formation au Maroc</span>
         </div>
         <button onclick="closeMod('mod-about')" class="btn btn-save" style="font-size:12px;padding:7px 18px">Fermer</button>
@@ -6228,26 +6229,26 @@ html.app-cabinet #supa-loading > div{
       <h3>📝 Procès-Verbal — <span id="pv-jury-nom"></span></h3>
       <button class="cls" onclick="closeMod('mod-pv')">✕</button>
     </div>
-    <div style="font-size:12px;color:var(--tx3);margin-bottom:16px">Complétez les informations du PV, ou laissez l'application rédiger un premier texte à partir des données du jury.</div>
+    <div style="font-size:12px;color:var(--tx3);margin-bottom:16px">Le PV est déjà rempli à partir du jury, des notes et des résultats. Relisez, corrigez si besoin, puis imprimez.</div>
     <input type="hidden" id="pv-jury-id">
     <!-- Bouton IA -->
     <div style="background:linear-gradient(90deg,rgba(155,111,212,.12),rgba(91,155,213,.08));border:1px solid rgba(155,111,212,.3);border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px">
       <div>
         <div style="font-size:12px;font-weight:700;color:var(--pu)">✨ Rédaction automatique</div>
-        <div style="font-size:11px;color:var(--tx3);margin-top:2px">Membres, date et heures en toutes lettres, candidats par filière et résultats de la délibération. À relire avant impression.</div>
+        <div style="font-size:11px;color:var(--tx3);margin-top:2px">Le texte suit la date, les heures et le lieu tant que vous ne le modifiez pas. Après une modification, ce bouton le refait en entier.</div>
       </div>
-      <button class="btn btn-sm" id="btn-ia-pv" onclick="genererPVauto()" style="background:linear-gradient(135deg,var(--pu),var(--bl));color:#fff;border:none;white-space:nowrap">✨ Rédiger le PV</button>
+      <button class="btn btn-sm" id="btn-ia-pv" onclick="genererPVauto()" style="background:linear-gradient(135deg,var(--pu),var(--bl));color:#fff;border:none;white-space:nowrap">🔄 Refaire le texte</button>
       <button class="btn btn-sm" onclick="openUFCheck()" style="white-space:nowrap;margin-left:8px" title="Repérer les unités de formation sans année déclarée">🔍 Vérifier les UF sans année</button>
     </div>
     <!-- Champs du PV -->
     <div class="fr" style="grid-template-columns:1fr 1fr 1fr">
-      <div class="fg"><label>Lieu de réunion</label><input id="pv-lieu" placeholder="Ex: Salle de délibération"></div>
-      <div class="fg"><label>Date d'ouverture</label><input type="date" id="pv-date-ouv"></div>
-      <div class="fg"><label>Heure d'ouverture</label><input type="time" id="pv-heure-ouv" value="09:00"></div>
+      <div class="fg"><label>Lieu de réunion</label><input id="pv-lieu" placeholder="Ex: Salle de délibération" onchange="_pvSuivre()"></div>
+      <div class="fg"><label>Date d'ouverture</label><input type="date" id="pv-date-ouv" onchange="_pvSuivre('ouv')"></div>
+      <div class="fg"><label>Heure d'ouverture</label><input type="time" id="pv-heure-ouv" value="09:00" onchange="_pvSuivre()"></div>
     </div>
     <div class="fr" style="grid-template-columns:1fr 1fr">
-      <div class="fg"><label>Date de clôture</label><input type="date" id="pv-date-clo"></div>
-      <div class="fg"><label>Heure de clôture</label><input type="time" id="pv-heure-clo" value="12:00"></div>
+      <div class="fg"><label>Date de clôture</label><input type="date" id="pv-date-clo" onchange="_pvSuivre()"></div>
+      <div class="fg"><label>Heure de clôture</label><input type="time" id="pv-heure-clo" value="12:00" onchange="_pvSuivre()"></div>
     </div>
     <div class="fg"><label>📋 Ordre du jour</label>
       <textarea id="pv-ordre-jour" rows="3" placeholder="Ex: 1. Installation du jury&#10;2. Examen des dossiers des candidats&#10;3. Délibération et proclamation des résultats"></textarea>
@@ -7159,6 +7160,7 @@ function _tdLocal(){
     Object.keys(PV_LABELS).forEach(t=>{ const r = _loadPVReunions(j.id,t); if(r.length) pv[j.id+'|'+t] = r; else delete pv[j.id+'|'+t]; });
   });
   if(DB.etab&&DB.etab.seuils_abs) rg.seuils_abs = DB.etab.seuils_abs;
+  if(DB.etab&&DB.etab.delegation!==undefined) rg.delegation = DB.etab.delegation;
   TD_LOCAUX.forEach(k=>{ try{ const v = _tdAMoi(k)&&localStorage.getItem(_tdCleLocale(k)); if(v) rg[k] = JSON.parse(v); }catch(e){} });
   Object.assign(d,{modules_form:mf,prog_gid:pg,pv,reglages:rg});
   Object.keys(d).forEach(k=>{ if(TD.base[k]===undefined&&!(Array.isArray(d[k])?d[k].length:Object.keys(d[k]||{}).length)) delete d[k]; }); // rien à dire : on n'écrit pas
@@ -7214,6 +7216,7 @@ function _tdAppliquer(d){
   if(d.modules_form) (DB.modules||[]).forEach(m=>{ const c = d.modules_form[String(m.id)]||{}; m.as_exclues = c.as_exclues||null;
     ['formateurs_ids','fid_formateur','mh','sequences','oi'].forEach(k=>{ if((m[k]===undefined||m[k]===null)&&c[k]!=null) m[k] = c[k]; }); });
   if(d.prog_gid) (DB.programme||[]).forEach(p=>{ const x = d.prog_gid[String(p.id)]; if(x) p.gid = x; });
+  if(DB.etab&&d.reglages&&d.reglages.delegation!==undefined) DB.etab.delegation = d.reglages.delegation; // écrite sur les documents : utile à tous les comptes
   if(!_tdResponsable()) return;
   if(Array.isArray(d.contrats)) garder(_contratsKey(),d.contrats);
   Object.entries(d.pv||{}).forEach(([k,v])=>{ const [j,t] = k.split('|'); garder(t?_pvReuKey(j,t):'pv_'+TENANT_ID+'_'+j,v); });
@@ -8017,7 +8020,7 @@ async function loadDB(tenantId, loginUser, opt={}) {
     DB.filieres     = rows[3].map(fi=>({...fi, dur: fi.dur>10 ? Math.round(fi.dur/12) : (fi.dur||2)}));
     DB.groupes      = rows[4];
     DB.stagiaires = rows[5].map(s=>{
-      const base = {...s, as:s.as||s.as_annee};
+      const base = {...s, as:_asPropre(s.as||s.as_annee)};
       // Sécuriser anneeform — ne jamais laisser null/undefined
       if(!base.anneeform || base.anneeform < 1) base.anneeform = base.anneeform_inscription || 1;
       if(!base.anneeform_inscription || base.anneeform_inscription < 1) base.anneeform_inscription = base.anneeform || 1;
@@ -10552,7 +10555,7 @@ const _HELP_KB = [
    rel:['Comment voir le suivi d\'un groupe ?']},
 
   {id:'jury', go:'jurys', k:['jury','pv','proces verbal','deliberation','membre jury','constitution jury','epreuves'],
-   html:`<strong>⚖️ Tenir un jury &amp; produire le PV</strong><br>1. Menu <strong>Jurys</strong> → <strong>＋ Nouveau jury</strong>.<br>2. <strong>＋ Ajouter membre</strong> puis <strong>💾 Sauvegarder les membres</strong>.<br>3. Générer les documents dans l'ordre : Constitution → Validation des listes → Choix des épreuves → Délibération.<br>4. Chaque PV s'imprime (🖨️) ou s'exporte en <strong>📄 Word</strong>.<br><br>💡 Une classe à 0 inscrit n'apparaît pas au PV.`,
+   html:`<strong>⚖️ Tenir un jury &amp; produire le PV</strong><br>1. Menu <strong>Jurys</strong> → <strong>＋ Nouveau jury</strong> : nom, secteur et membres, puis <strong>💾 Sauvegarder les membres</strong>.<br>2. Case <strong>Délibération</strong> → <strong>📅 Réunions</strong> : date, heures et N° du PV.<br>3. <strong>✨ Rédiger le PV</strong>, en haut de la carte : un PV d'une page, déjà rempli. Relisez, puis <strong>🖨️ Imprimer PDF</strong> ou <strong>📄 Word</strong>.<br><br>📚 <strong>Le dossier officiel complet</strong><br>Les cases Constitution → Validation des listes → Choix des épreuves → Délibération donnent chacune les convocations et le PV. Celle de <strong>Délibération</strong> ajoute les tableaux de notes.<br><br>💡 Le PV reprend les décisions de <strong>Résultats</strong>. Tant qu'elles ne sont pas validées, il se base sur les moyennes.`,
    rel:['Comment générer les diplômes ?','Comment voir les résultats de fin d\'année ?']},
 
   {id:'diplome', go:'diplomes', k:['diplome','generer diplome','imprimer diplome','numeroter diplome','calibrer diplome','modele diplome','diplome accredite','diplome non accredite','numero serie','total laureats'],
@@ -11598,13 +11601,26 @@ function _updateNotifBadge(){
 // ══════════════════════════════════════════════════════════════
 // QUOI DE NEUF — Affichage des nouveautés à chaque mise à jour
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.0.1';
 try{
   const _pt=document.getElementById('page-title');
   if(_pt) _pt.textContent='EduManager Pro v'+APP_VERSION;
 }catch(e){}
 
 const WHATS_NEW = {
+  '3.0.1': {
+    date: 'Décembre 2026',
+    titre: '🔧 Corrections — v3.0.1',
+    items: [
+      { ic:'📱', titre:'Téléphone : boutons de nouveau accessibles', desc:'Dans les fenêtres, la barre du bas passait devant « Enregistrer » et « Annuler ». Elle reste maintenant derrière.' },
+      { ic:'📋', titre:'État des inscriptions : l\'ordre au choix', r:['admin','resp_ped','dir_ped','secretaire'], desc:'Menu « Stagiaires », bouton « État inscriptions » : choisissez l\'ordre alphabétique ou l\'ordre des N° d\'inscription, puis imprimez ou exportez en Word.' },
+      { ic:'🏛️', titre:'Délégation sur les documents', r:['admin','dir_ped'], desc:'Elle se saisit dans « Paramètres », onglet « École ». Elle remplace la ville en haut de l\'état des inscriptions, de l\'état des salles et des fiches d\'absence.' },
+      { ic:'📜', titre:'PV de jury automatique', r:['admin','resp_ped','dir_ped'], desc:'Où aller : menu « Jurys », puis « ✨ Rédiger le PV » en haut de la carte du jury. Le PV est déjà rempli : date et heures en lettres, membres, filières et décisions. Relisez, puis imprimez ou exportez en Word.' },
+      { ic:'🔢', titre:'Des chiffres justes dans les PV', r:['admin','resp_ped','dir_ped'], desc:'Même après la validation des résultats, chaque stagiaire est compté dans la classe où il a été jugé. Les anciens stagiaires et ceux d\'un autre site ne sont plus comptés.' },
+      { ic:'🏆', titre:'Résultats : la bonne décision proposée', r:['admin','resp_ped','dir_ped'], desc:'Un stagiaire admis l\'an dernier n\'est plus proposé « Lauréat » d\'office : la proposition vient de sa moyenne.' },
+      { ic:'📧', titre:'Convocations du jury par email', r:['admin','resp_ped','dir_ped'], desc:'Le bouton « Email convocations » marche. Écrivez les adresses dans « 👥 Membres ».' },
+    ]
+  },
   '3.0': {
     date: 'Décembre 2026',
     titre: '🛡️ Rien ne se perd — v3.0',
@@ -11618,7 +11634,6 @@ const WHATS_NEW = {
       { ic:'👤', titre:'Mon espace', r:['stagiaire','formateur'], desc:'L\'accueil s\'ouvre de nouveau normalement : séances du jour, cours, absences et bulletin.' },
       { ic:'🙋', titre:'Mes absences', r:['stagiaire'], desc:'Un nouvel écran montre vos absences, les heures cumulées et ce qui est justifié.' },
       { ic:'📅', titre:'Emploi du temps plus lisible', desc:'Les séances sont dessinées à l\'heure exacte et à leur vraie durée. Sur téléphone, le jour s\'affiche en liste.' },
-      { ic:'📜', titre:'PV de jury automatique', r:['admin','resp_ped','dir_ped'], desc:'Un bouton remplit le PV : date et heure en lettres, membres du jury, filières et décisions. Il ne reste qu\'à relire.' },
       { ic:'📱', titre:'Meilleur sur téléphone', desc:'Boutons du bas toujours visibles, tableaux qui ne débordent plus, dates en français partout.' },
       { ic:'📥', titre:'Sauvegarde complète', r:['admin'], desc:'Paramètres → Synchronisation : la sauvegarde contient maintenant tout l\'établissement, sans les mots de passe, et le super-administrateur peut la restaurer. Les sauvegardes ne s\'arrêtent plus à 1000 lignes.' },
       { ic:'⏱️', titre:'Déconnexion après 20 minutes', desc:'Si personne ne touche l\'application pendant 20 minutes, elle se déconnecte. Vos saisies en attente sont gardées.' },
@@ -11679,14 +11694,16 @@ function _checkWhatsNew(){
   const lastSeen = localStorage.getItem(key)||'0';
   if(lastSeen >= APP_VERSION) return; // Déjà vu cette version
 
-  const news = WHATS_NEW[APP_VERSION];
-  if(!news) return;
+  const pour=v=>WHATS_NEW[v].items.filter(it=>!it.r||(CU&&it.r.includes(CU.role)));
+  const vs=Object.keys(WHATS_NEW).filter(v=>v>lastSeen&&v>='3.0'&&v<=APP_VERSION&&pour(v).length).sort().reverse();
+  if(!vs.length){ localStorage.setItem(key, APP_VERSION); return; }
+  const news={...WHATS_NEW[vs[0]], items:vs.flatMap(pour)}; if(vs.length>1) news.titre='🎉 Nouveautés de la version 3';
 
   // Marquer comme vu
   localStorage.setItem(key, APP_VERSION);
 
   // Construire le modal
-  const itemsHtml = news.items.filter(it=>!it.r||(CU&&it.r.includes(CU.role))).map(it=>`
+  const itemsHtml = news.items.map(it=>`
     <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd2)">
       <span style="font-size:22px;flex-shrink:0;width:30px;text-align:center">${it.ic}</span>
       <div>
@@ -16778,8 +16795,9 @@ function rResultats(){
           // stagiaire, avec les MÊMES seuils que le PV (≥10 admis/lauréat, 8-10 rachat inclus
           // dans admis/lauréat, <8 redoublant/ajourné) — au lieu de présélectionner tout le
           // monde en vert par défaut, ce qui désynchronisait l'écran du PV.
-          const _mg = s.statut_delib?null:(calcMoyenneGenerale?calcMoyenneGenerale(s.id,isFinal):null);
-          const statutActuel = s.statut_delib
+          const _dec = (_ficheEnAnnee(s,selAs)||s).statut_delib;
+          const _mg = _dec?null:(calcMoyenneGenerale?calcMoyenneGenerale(s.id,isFinal):null);
+          const statutActuel = _dec
             || (_mg&&_mg.mg!==null&&_mg.mg!==undefined
                 ? (_mg.mg>=8 ? (isFinal?'laureat':'admis') : 'redoublant')
                 : (isFinal ? 'laureat' : 'admis'));
@@ -17227,7 +17245,7 @@ function rJurys(){
           ${isP?'<span style="color:#FFD700;margin-right:4px">👑</span>':'<span style="color:var(--tx3);margin-right:4px">•</span>'}${m.nom||'—'}
         </td>
         <td style="padding:6px 10px;font-size:11px;color:${isP?'#aac4e8':'var(--tx2)'}">
-          ${isP?'<b style="color:#FFD700">Président du jury</b>':ql}
+          ${isP?'<b style="color:#b7791f">Président du jury</b>':ql}
         </td>
         <td style="padding:6px 10px;font-size:11px;color:${isP?'#aac4e8':'var(--tx3)'}">${m.etablissement||m.organisme||'—'}</td>
         <td style="padding:6px 10px;font-size:11px;color:${isP?'#aac4e8':'var(--tx3)'}">${m.diplome||'—'}</td>
@@ -17249,9 +17267,10 @@ function rJurys(){
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap">
           <button class="btn btn-notes btn-sm" onclick="openTableauxJury(${jury.id})" style="font-size:11px">📋 Tableaux notes</button>
-          <button class="btn btn-email btn-sm">📧 Email convocations</button>
+          <button class="btn btn-email btn-sm" onclick="envoyerConvocationsJury(${jury.id})">📧 Email convocations</button>
           <button class="btn btn-sm" style="font-size:11px;background:#2A1A3A;color:#C39BD3;border-color:#9B59B6" onclick="openEditJury(${jury.id})">👥 Membres</button>
           <button class="btn btn-sm" style="font-size:11px;background:#1A3A28;color:#82E0AA;border-color:#1D9E75" onclick="openPVJury(${jury.id})">📄 PV</button>
+          <button class="btn btn-sm" style="font-size:11px;background:linear-gradient(135deg,#7b4bb8,#2f6fb0);color:#fff;border-color:#7b4bb8" onclick="openPV(${jury.id})" title="Un PV déjà rempli, à relire puis à imprimer">✨ Rédiger le PV</button>
           <button class="btn btn-del btn-sm" style="font-size:11px" onclick="delJury(${jury.id})">🗑</button>
         </div>
       </div>
@@ -18462,7 +18481,7 @@ function _updateJuryField(juryId, field, val){
 }
 
 function previewPV(type, juryId){
-  const jury=DB.jurys.find(x=>x.id==juryId); if(!jury) return;
+  const jury=DB.jurys.find(x=>x.id==juryId); if(!jury) return; if(type==='validation'||type==='deliberation') _pvOublies(jury);
   const pvReu=_getLastPVReunion(juryId, type);
   let html='';
   if(type==='constitution') html=genPVConstitution(jury,false,pvReu);
@@ -18472,13 +18491,13 @@ function previewPV(type, juryId){
   _openPrintWin(html);
 }
 function printPVConstitution(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _printHTML(genPVConstitution(jury,false,_getLastPVReunion(id,'constitution'))); }
-function printPVValidation(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _printHTML(genPVValidation(jury,false,_getLastPVReunion(id,'validation'))); }
+function printPVValidation(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _pvOublies(jury); _printHTML(genPVValidation(jury,false,_getLastPVReunion(id,'validation'))); }
 function printPVEpreuves(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _printHTML(genPVEpreuves(jury,false,_getLastPVReunion(id,'epreuves'))); }
-function printPVDeliberation(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _printHTML(genPVDeliberation(jury,false,_getLastPVReunion(id,'deliberation'))); }
+function printPVDeliberation(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _pvOublies(jury); _printHTML(genPVDeliberation(jury,false,_getLastPVReunion(id,'deliberation'))); }
 function wordPVConstitution(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _dlWordHTML(genPVConstitution(jury,true,_getLastPVReunion(id,'constitution')),'PV_Constitution_'+jury.nom); }
-function wordPVValidation(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _dlWordHTML(genPVValidation(jury,true,_getLastPVReunion(id,'validation')),'PV_Validation_'+jury.nom); }
+function wordPVValidation(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _pvOublies(jury); _dlWordHTML(genPVValidation(jury,true,_getLastPVReunion(id,'validation')),'PV_Validation_'+jury.nom); }
 function wordPVEpreuves(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _dlWordHTML(genPVEpreuves(jury,true,_getLastPVReunion(id,'epreuves')),'PV_Epreuves_'+jury.nom); }
-function wordPVDeliberation(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _dlWordHTML(genPVDeliberation(jury,true,_getLastPVReunion(id,'deliberation')),'PV_Deliberation_'+jury.nom); }
+function wordPVDeliberation(id){ const jury=DB.jurys.find(x=>x.id==id); if(!jury) return; _pvOublies(jury); _dlWordHTML(genPVDeliberation(jury,true,_getLastPVReunion(id,'deliberation')),'PV_Deliberation_'+jury.nom); }
 
 // ─────────────────────────────────────────────────────────────
 // Export Excel du PV Délibération
@@ -18523,11 +18542,7 @@ function excelPVDeliberation(id){
     const mods=DB.modules.filter(m=>m.fiid==fi.id||!m.fiid);
 
     for(let annee=1;annee<=dur;annee++){
-      const stags=DB.stagiaires.filter(s=>{
-        if(s.fiid!=fi.id||parseInt(s.anneeform||1)!==annee) return false;
-        if(jurySiteId) return String(s.site_id||'')==String(jurySiteId);
-        return !s.site_id;
-      });
+      const stags=_stagsClasse(jury,fi,annee);
       if(!stags.length) continue;
 
       const modsAn=mods.filter(m=>{
@@ -18557,11 +18572,7 @@ function excelPVDeliberation(id){
       stags.forEach(s=>{
         const mg=calcMoyenneGenerale?calcMoyenneGenerale(s.id,isLastYear):{};
         const aData=(mg.moyParAn&&mg.moyParAn[annee])||{};
-        let decision='';
-        if(mg.mg!==null&&mg.mg!==undefined){
-          if(!isLastYear) decision=mg.mg>=10?'Admis':mg.mg>=8?'Admis avec rachat':'Redoublant';
-          else decision=mg.mg>=10?'Lauréat':mg.mg>=8?'Admis avec rachat':'Ajourné';
-        }
+        const decision=_pvDecision(s,mg||{},isLastYear).decision; // la même décision que dans le PV et dans l'onglet Récapitulatif
         const cellsUF=modsAn.map(mod=>{
           const note=DB.notes.find(n=>n.sid==s.id&&n.mid==mod.id&&parseInt(n.anneeform||1)===annee);
           const modNote=(typeof calcModuleNote==='function')?calcModuleNote(note,mod):null;
@@ -18590,11 +18601,7 @@ function excelPVDeliberation(id){
   ];
   filieresDuJury.forEach(fi=>{
     const dur=parseInt(fi.dur||2);
-    const stags=DB.stagiaires.filter(s=>{
-      if(s.fiid!=fi.id||parseInt(s.anneeform||1)!==dur) return false;
-      if(jurySiteId) return String(s.site_id||'')==String(jurySiteId);
-      return !s.site_id;
-    });
+    const stags=_stagsClasse(jury,fi,dur);
     if(!stags.length) return;
 
     const tiffRows=[
@@ -18628,7 +18635,7 @@ function excelPVDeliberation(id){
   filieresDuJury.forEach(fi=>{
     const dur=parseInt(fi.dur||2);
     for(let a=1;a<=dur;a++){
-      const stags=DB.stagiaires.filter(s=>s.fiid==fi.id&&parseInt(s.anneeform||1)===a);
+      const stags=_stagsClasse(jury,fi,a);
       if(!stags.length) continue;
       const isLast=a>=dur;
       const decs=stags.map(s=>_pvDecision(s, (calcMoyenneGenerale?calcMoyenneGenerale(s.id,isLast):{})||{}, isLast));
@@ -18668,7 +18675,7 @@ function _getJuryStags(juryId, annee){
   if(!jury) return {jury:null, stags:[], grouped:{}};
   // Un jury ne porte que sur les filières de son secteur, comme dans ses tableaux de notes et ses PV
   const _fis = new Set(_filieresJury(jury).map(f=>String(f.id)));
-  let stags = (DB.stagiaires||[]).filter(s=>(s.as||DB.anneeCourante)===annee&&(!_fis.size||_fis.has(String(s.fiid))))
+  let stags = (DB.stagiaires||[]).filter(s=>(!_fis.size||_fis.has(String(s.fiid)))&&String(s.site_id||'')===String(jury.site_id||'')).map(s=>_ficheEnAnnee(s,annee)).filter(Boolean)
     .sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
   // Grouper par filière + classe (même logique que _doListeInscrits)
   const grouped={};
@@ -19097,7 +19104,7 @@ function genConvocation(jury, isWord){
               + 'de la Formation Professionnelle<br>'
               + '<span style="font-size:11pt">'+(dest.org||e.ville||'')+'</span>';
     } else {
-      toBlock = (dest.titre||'M.')+' <b>'+dest.nom+'</b><br>'
+      toBlock = _titreNom(dest.nom,true)+'<br>'
               + '<span style="font-size:11pt">'+(dest.qualite||'Membre du jury')+'</span>'
               + (dest.org?'<br><span style="font-size:11pt">'+dest.org+'</span>':'');
     }
@@ -19124,7 +19131,7 @@ function genConvocation(jury, isWord){
       + '</div>'
       + '<div class="odj-title">L\'ordre du jour :</div>'
       + '<ul>'+ordreItems+'</ul>'
-      + '<div class="formule">Veuillez agréer Monsieur &#224; l&#x2019;assurance de ma haute consid&#233;ration.</div>'
+      + '<div class="formule">Veuillez agréer, '+(!dest.isDelegate&&_civilite(dest.nom).dame?'Madame':'Monsieur')+', l&#x2019;assurance de ma haute consid&#233;ration.</div>'
       + '<div class="sig">'
       +   '<div class="lieu-date">'+ville+' le '+fmtD(dateConvoc)+'</div>'
       +   '<div style="font-weight:bold">Signature :</div><br><br>'
@@ -19398,7 +19405,7 @@ function _genConvocationForPV(jury, pvReu, pvType, isWord){
       toBlock='Monsieur le Délégué Régional<br>de la Formation Professionnelle<br>'
              +'<span style="font-size:11pt">'+(dest.org||e.ville||'')+'</span>';
     } else {
-      toBlock=(dest.titre||'M.')+' <b>'+dest.nom+'</b><br>'
+      toBlock=_titreNom(dest.nom,true)+'<br>'
              +'<span style="font-size:11pt">'+(dest.qualite||'Membre du jury')+'</span>'
              +(dest.org?'<br><span style="font-size:11pt">'+dest.org+'</span>':'');
     }
@@ -19425,7 +19432,7 @@ function _genConvocationForPV(jury, pvReu, pvType, isWord){
       +' au sein de notre établissement'+(lieu?' sis à <b>'+lieu+'</b>':'')+' .</div>'
       +'<div class="odj-title">L\'ordre du jour :</div>'
       +'<ul>'+ordreItems+'</ul>'
-      +'<div class="formule">Veuillez agréer Monsieur &#224; l\'assurance de ma haute consid&#233;ration.</div>'
+      +'<div class="formule">Veuillez agréer, '+(!dest.isDelegate&&_civilite(dest.nom).dame?'Madame':'Monsieur')+', l\'assurance de ma haute consid&#233;ration.</div>'
       +'<div class="sig">'
       +'<div class="lieu-date">Fait à &#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230; le &#8230;&#8230;&#8230;&#8230;&#8230;&#8230;</div>'
       +'<div style="font-weight:bold">Signature :</div><br><br>'
@@ -19531,11 +19538,11 @@ function genPVConstitution(jury, isWord, pvReu){
   </div>
 
   <ul style="margin:8px 0 8px 24px">
-    <li>M. <b>${directeur.nom||'…………'}</b> — Directeur pédagogique</li>
-    <li>M. <b>${president.nom||'…………'}</b> — proposé comme président de jury d'examens</li>
-    ${externes.map((m,i)=>`<li>M. <b>${m.nom||'…………'}</b> — proposé comme membre externe du jury d'examens</li>`).join('')}
-    ${internes.map(m=>`<li>M. <b>${m.nom||'…………'}</b> — formateur permanent proposé comme membre du jury d'examens</li>`).join('')}
-    ${representant&&representant.nom?`<li>M. <b>${representant.nom}</b> — représentant de l'administration</li>`:''}
+    <li>${_titreNom(directeur.nom||'…………',true)} — Directeur pédagogique</li>
+    <li>${_titreNom(president.nom||'…………',true)} — proposé comme président de jury d'examens</li>
+    ${externes.map((m,i)=>`<li>${_titreNom(m.nom||'…………',true)} — proposé comme membre externe du jury d'examens</li>`).join('')}
+    ${internes.map(m=>`<li>${_titreNom(m.nom||'…………',true)} — formateur permanent proposé comme membre du jury d'examens</li>`).join('')}
+    ${representant&&representant.nom?`<li>${_titreNom(representant.nom,true)} — représentant de l'administration</li>`:''}
   </ul>
 
   <div class="corps"><b><i>Ordre du jour :</i></b></div>
@@ -19665,18 +19672,13 @@ function genPVValidation(jury, isWord, pvReu){
   const asLabel=DB.anneeCourante||'…………';
 
   // Récupérer les filières et stagiaires liés à ce jury (par secteur)
-  const jurySecteur=(jury.secteur||'').toLowerCase();
-  const filieresDuJury=DB.filieres.filter(fi=>{
-    if(fi.is_accreditee===false) return false;
-    const sec=(fi.secteur||'').toLowerCase();
-    return !jurySecteur||sec.includes(jurySecteur)||jurySecteur.includes(sec)||jurySecteur==='';
-  });
+  const filieresDuJury=_filieresJury(jury); // même règle que le PV de délibération : site, accréditation, secteur
 
   const lignesFilieres = filieresDuJury.length ? filieresDuJury.map(fi=>{
     const dur=parseInt(fi.dur||2);
-    const stags1=DB.stagiaires.filter(s=>s.fiid==fi.id&&parseInt(s.anneeform||1)===1).length;
-    const stags2=DB.stagiaires.filter(s=>s.fiid==fi.id&&parseInt(s.anneeform||1)===2).length;
-    const stags3=dur>=3?DB.stagiaires.filter(s=>s.fiid==fi.id&&parseInt(s.anneeform||1)===3).length:null;
+    const stags1=_stagsClasse(jury,fi,1).length;
+    const stags2=_stagsClasse(jury,fi,2).length;
+    const stags3=dur>=3?_stagsClasse(jury,fi,3).length:null;
     return `<tr>
       <td>${fi.nom||'…'}</td>
       <td>${fi.niv||fi.niveau||'…'}</td>
@@ -19712,7 +19714,7 @@ function genPVValidation(jury, isWord, pvReu){
   </h3>
 
   <div class="corps">
-    Le <b>${_fmtDateLong(dateReu)}</b> à <b>${heureOuv}</b> heure, le jury d'examens s'est tenu
+    Le <b>${_fmtDateLong(dateReu)}</b> à <b>${heureOuv}</b> heure, le jury d'examens a tenu
     sa réunion au siège de l'établissement <b>${e.nom||'……………'}</b> sur convocation de son président
     n° ${numConvoc} en date du ${_fmtDateLong(convocation)}.
   </div>
@@ -19737,7 +19739,7 @@ function genPVValidation(jury, isWord, pvReu){
           ${internes.map((m,i)=>`<b>* Formateur ${i+1} :</b><br>&nbsp;&nbsp;- ${m.nom||'…'}<br>`).join('')}
         </td>
         <td style="vertical-align:top;padding:8px">
-          - M. ${representant.nom||'…………………………'}
+          - ${_titreNom(representant.nom||'…………………………')}
         </td>
       </tr>
     </tbody>
@@ -19889,7 +19891,7 @@ function genPVEpreuves(jury, isWord, pvReu){
   </h3>
 
   <div class="corps">
-    Le <b>${_fmtDateLong(dateReu)}</b> à <b>${heureOuv}</b> heure, le jury d'examens s'est tenu sa réunion
+    Le <b>${_fmtDateLong(dateReu)}</b> à <b>${heureOuv}</b> heure, le jury d'examens a tenu sa réunion
     au siège de l'établissement <b>${e.nom||'…………'}</b>, sur convocation de son président
     n° ${numConvoc} en date du ${_fmtDateLong(convocation)}.
   </div>
@@ -19918,7 +19920,7 @@ function genPVEpreuves(jury, isWord, pvReu){
           &nbsp;&nbsp;- ${m.nom||'…'}<br>`).join('')}
         </td>
         <td style="vertical-align:top;padding:8px">
-          - M. ${representant.nom||'…………………………'}
+          - ${_titreNom(representant.nom||'…………………………')}
         </td>
       </tr>
     </tbody>
@@ -20095,13 +20097,7 @@ function genPVDeliberation(jury, isWord, pvReu){
       // Stagiaires de cette filière/année, filtrés par l'établissement du jury
       // (un jury est toujours lié à un seul établissement — mère ou filiale).
       const jurySiteId=jury.site_id||null;
-      const stags=DB.stagiaires.filter(s=>{
-        if(s.fiid!=fi.id||parseInt(s.anneeform||1)!==annee) return false;
-        // Filtre par site : si le jury a un site_id, on ne prend que les stagiaires de ce site ;
-        // si la mère (site_id=null), on ne prend que les stagiaires sans site_id.
-        if(jurySiteId) return String(s.site_id||'')==String(jurySiteId);
-        return !s.site_id; // mère
-      });
+      const stags=_stagsClasse(jury,fi,annee);
       if(!stags.length) continue;
 
       // Colonnes unités de formation : uniquement celles de l'année en cours.
@@ -20365,11 +20361,7 @@ function genPVDeliberation(jury, isWord, pvReu){
     const tiffJurySiteId=jury.site_id||null;
     filieresDuJury.forEach(fi=>{
       const dur=parseInt(fi.dur||2);
-      const stags=DB.stagiaires.filter(s=>{
-        if(s.fiid!=fi.id||parseInt(s.anneeform||1)!==dur) return false;
-        if(tiffJurySiteId) return String(s.site_id||'')==String(tiffJurySiteId);
-        return !s.site_id;
-      });
+      const stags=_stagsClasse(jury,fi,dur);
       if(!stags.length) return;
 
       const rowsTIFF=stags.map(s=>{
@@ -20434,7 +20426,7 @@ function genPVDeliberation(jury, isWord, pvReu){
     const dur=parseInt(fi.dur||2);
     let lignes='';
     for(let a=1;a<=dur;a++){
-      const stags=DB.stagiaires.filter(s=>s.fiid==fi.id&&parseInt(s.anneeform||1)===a);
+      const stags=_stagsClasse(jury,fi,a);
       const isLast=a>=dur;
       const decs=stags.map(s=>_pvDecision(s, (calcMoyenneGenerale?calcMoyenneGenerale(s.id,isLast):{})||{}, isLast));
       const admis=decs.filter(d=>d.cat==='ok'||d.cat==='rachat').length; // rachat = admis avec rachat (pas un redoublement)
@@ -20468,7 +20460,7 @@ function genPVDeliberation(jury, isWord, pvReu){
   <h3 style="text-align:center;font-size:12pt;text-decoration:underline">Secteur : ${jury.secteur||'……………………………'}</h3>
 
   <div class="corps">
-    Le <b>${_fmtDateLong(dateReu)}</b> à <b>${heureOuv}</b> heure, le jury d'examens s'est tenu sa réunion
+    Le <b>${_fmtDateLong(dateReu)}</b> à <b>${heureOuv}</b> heure, le jury d'examens a tenu sa réunion
     au siège de l'établissement <b>${e.nom||'…………'}</b> sur convocation de son président
     n° ${numConvoc} en date du ${_fmtDateLong(convocation)}.
   </div>
@@ -20488,7 +20480,7 @@ function genPVDeliberation(jury, isWord, pvReu){
       <td style="border:1px solid #000;padding:8px;vertical-align:top">
         ${internes.map((m,i)=>`<b>* Formateur ${i+1} :</b><br>&nbsp;&nbsp;- ${m.nom||'…'}<br>`).join('')}
       </td>
-      <td style="border:1px solid #000;padding:8px;vertical-align:top">- M. ${representant.nom||'……………………'}</td>
+      <td style="border:1px solid #000;padding:8px;vertical-align:top">- ${_titreNom(representant.nom||'……………………')}</td>
     </tr>
   </table>
 
@@ -20524,12 +20516,12 @@ function genPVDeliberation(jury, isWord, pvReu){
     Ensuite le jury d'examens procède à l'évaluation des résultats complets des filières suivantes :
   </div>
   <ul style="margin:6px 0 8px 28px">
-    ${filieresDuJury.flatMap(fi=>{const dur=parseInt(fi.dur||2);return Array.from({length:dur},(_,i)=>{const a=i+1;const cnt=DB.stagiaires.filter(s=>s.fiid==fi.id&&parseInt(s.anneeform||1)===a).length;const cl=a===1?'1ère Année':a===2?'2ème Année':a===3?'3ème Année':(a+'ème Année');return cnt>0?`<li>${fi.nom} — ${fi.niv||'…'} — ${cl}</li>`:null;}).filter(Boolean);}).join('')}
+    ${filieresDuJury.flatMap(fi=>{const dur=parseInt(fi.dur||2);return Array.from({length:dur},(_,i)=>{const a=i+1;const cnt=_stagsClasse(jury,fi,a).length;const cl=a===1?'1ère Année':a===2?'2ème Année':a===3?'3ème Année':(a+'ème Année');return cnt>0?`<li>${fi.nom} — ${fi.niv||'…'} — ${cl}</li>`:null;}).filter(Boolean);}).join('')}
   </ul>
 
   <div class="corps"><b>Relevé de décision :</b></div>
   <div class="corps">
-    Après discussion des différentes points de l'ordre du jour de la réunion le jury d'examens a pris les
+    Après discussion des différents points de l'ordre du jour de la réunion, le jury d'examens a pris les
     décisions suivantes :
   </div>
   <ul style="margin:6px 0 8px 28px">
@@ -20574,20 +20566,18 @@ function genPVDeliberation(jury, isWord, pvReu){
 
 function openPV(id){
   const jury=DB.jurys.find(x=>x.id==id); if(!jury){toast('Jury introuvable.','err');return;}
-  g('pv-jury-nom').textContent=jury.nom;
-  sv('pv-jury-id',id);
-  // Charger PV sauvegardé localement
-  const saved=_loadPVLocal(id);
+  const saved=_loadPVLocal(id), reu=_getLastPVReunion(id,'deliberation')||{}, jour=reu.date||jury.date_deliberation||''; // la réunion déjà saisie dans « Délibération » sert de départ
+  g('pv-jury-nom').textContent=jury.nom; sv('pv-jury-id',id);
   sv('pv-lieu',saved.lieu||'');
-  sv('pv-date-ouv',saved.date_ouv||jury.date_deliberation||'');
-  sv('pv-heure-ouv',saved.heure_ouv||'09:00');
-  sv('pv-date-clo',saved.date_clo||jury.date_deliberation||'');
-  sv('pv-heure-clo',saved.heure_clo||'12:00');
-  sv('pv-ordre-jour',saved.ordre_jour||'');
-  sv('pv-corps',saved.corps||'');
-  sv('pv-decisions',saved.decisions||'');
-  sv('pv-obs',saved.obs||'');
-  openMod('mod-pv');
+  sv('pv-date-ouv',saved.date_ouv||jour); sv('pv-heure-ouv',saved.heure_ouv||reu.heure_ouv||'09:00');
+  sv('pv-date-clo',saved.date_clo||jour); sv('pv-heure-clo',saved.heure_clo||reu.heure_clo||'12:00');
+  sv('pv-ordre-jour',saved.ordre_jour||''); sv('pv-corps',saved.corps||''); sv('pv-decisions',saved.decisions||''); sv('pv-obs',saved.obs||'');
+  _pvAuto={corps:'',decisions:''}; openMod('mod-pv');
+  if(!(saved.corps||'').trim()){ genererPVauto(); return; } // rien d'enregistré : le texte est prêt dès l'ouverture
+  const t=_textePV(jury), change=!!saved.modele&&saved.modele!==_tdEmpreinte(t.corps), intact=!!saved.modele&&saved.modele===_tdEmpreinte(saved.corps);
+  _pvAuto={...t,jour:gv('pv-date-ouv')};
+  if(change&&intact){ sv('pv-corps',t.corps); sv('pv-decisions',t.decisions); toast('🔄 Le PV a été mis à jour : les résultats ou les membres ont changé','ok',6000); }
+  else if(change) toast('⚠️ Les résultats ou les membres ont changé depuis ce PV. Vérifiez le texte, ou cliquez « Refaire le texte »','warn',9000);
 }
 
 function _loadPVLocal(juryId){
@@ -20607,9 +20597,10 @@ function _getPVData(){
   };
 }
 
-function savePVLocal(){
+function savePVLocal(rester){
   const id=parseInt(gv('pv-jury-id')); if(!id) return;
-  _savePVLocal(id,_getPVData());
+  _savePVLocal(id,{..._getPVData(),modele:_pvAuto.corps?_tdEmpreinte(_pvAuto.corps):''});
+  if(rester===true) return; // Word et impression : la fenêtre reste ouverte
   closeMod('mod-pv'); showAl('al-jurys','✅ PV enregistré'); toast('✅ PV enregistré','ok');
 }
 
@@ -20713,141 +20704,116 @@ function _filieresJury(jury){ // même règle que les autres documents du jury :
   const s=(jury.secteur||'').toLowerCase();
   return DB.filieres.filter(f=>f.is_accreditee!==false&&String(f.site_id||'')===String(jury.site_id||'')&&(!s||(f.secteur||'').toLowerCase().includes(s)||s.includes((f.secteur||'').toLowerCase())));
 }
-function genererPVauto(){
-  const id=parseInt(gv('pv-jury-id')), jury=DB.jurys.find(x=>x.id==id); if(!jury) return;
-  if(gv('pv-corps').trim()&&!confirm('Remplacer le texte déjà saisi dans le corps du PV ?')) return;
-  const e=_getEtabEffectif(), annee=_getJuryPrintAnnee(id), {stags}=_getJuryStags(id,annee), membres=jury.membres||[], pres=membres.find(m=>m.role==='president');
-  const qualite=m=>({professionnel:'professionnel',interne:'formateur'})[m.qualite]||(m.qualite?'représentant de l\'État':''), dire=m=>(m.nom||'')+(qualite(m)?' ('+qualite(m)+')':'');
-  const jour=gv('pv-date-ouv')||jury.date_deliberation||'', MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], [a,mo,j]=jour.split('-').map(Number);
-  const date=a?`L'an ${_enLettres(a)}, le ${j===1?'premier':_enLettres(j)} ${MOIS[mo-1]}`:'Le ……………………', h1=_heureEnLettres(gv('pv-heure-ouv')), h2=_heureEnLettres(gv('pv-heure-clo'));
-  const pl=(n,s,p)=>n+' '+(n>1?p:s), autres=membres.filter(m=>m!==pres&&m.nom), abandons=stags.filter(s=>_isAbandonne(s)), cand=stags.filter(s=>!_isAbandonne(s));
-  const parFi={}; cand.forEach(s=>{ const f=DB.filieres.find(x=>x.id==s.fiid); const n=f?f.nom:'Autre'; parFi[n]=(parFi[n]||0)+1; });
-  const st=v=>cand.filter(s=>s.statut_delib===v).length, laur=st('laureat'), admis=st('admis')+laur, redou=st('redoublant'), sans=cand.length-admis-redou;
-  const ordre=gv('pv-ordre-jour').trim()||'1. Installation du jury\n2. Examen des dossiers et des notes des candidats\n3. Délibération et proclamation des résultats';
-  sv('pv-ordre-jour',ordre); if(!gv('pv-lieu').trim()) sv('pv-lieu','Salle de délibération');
-  sv('pv-corps',[
-    `${date}${h1?' à '+h1:''}, le jury d'examen « ${jury.nom} »${jury.secteur?' (secteur : '+jury.secteur+')':''} s'est réuni au siège de l'établissement ${e.nom||''}, ${gv('pv-lieu').trim()}${pres?', sous la présidence de '+dire(pres):''}.`,
-    autres.length?`Membres du jury : ${autres.map(dire).join(' ; ')}.`:'',
-    `Le président a constaté que le jury était régulièrement constitué et a déclaré la séance ouverte. Le jury a examiné les dossiers et les notes ${cand.length?`de ${pl(cand.length,'candidat inscrit','candidats inscrits')} au titre de l'année de formation ${annee}${Object.keys(parFi).length?' : '+Object.entries(parFi).map(([n,k])=>n+' ('+k+')').join(', '):''}`:`des candidats de l'année de formation ${annee}`}.`,
-    admis||redou?`Après délibération, les résultats arrêtés sont les suivants : ${[pl(admis,'candidat admis','candidats admis')+(laur?', dont '+pl(laur,'lauréat','lauréats'):''),redou?pl(redou,'redoublant','redoublants'):'',abandons.length?pl(abandons.length,'abandon enregistré en cours d\'année','abandons enregistrés en cours d\'année'):''].filter(Boolean).join(' ; ')}.`:'',
-    `L'ordre du jour étant épuisé, la séance a été levée${h2?' à '+h2:''}. Le présent procès-verbal a été établi pour servir et valoir ce que de droit.`].filter(Boolean).join('\n\n'));
-  if(!gv('pv-decisions').trim()||admis||redou) sv('pv-decisions',admis||redou?`Le jury décide de déclarer ${admis>1?'admis '+admis+' candidats':'admis '+admis+' candidat'}${laur?', dont '+pl(laur,'lauréat','lauréats'):''}${redou?', et prononce le redoublement de '+pl(redou,'candidat','candidats'):''}. La liste nominative est annexée au présent procès-verbal.`:'Le jury arrête les décisions figurant sur la liste nominative annexée au présent procès-verbal.');
-  if(sans&&(admis||redou)) toast('⚠️ '+pl(sans,'candidat n\'a','candidats n\'ont')+' pas encore de décision : complétez « Résultats » avant d\'imprimer','warn',9000); else toast('✅ PV rédigé — relisez-le avant de l\'imprimer','ok',6000);
+// ── La fiche d'un stagiaire telle qu'elle était une année scolaire donnée ──
+// « Valider la classe » fait avancer la fiche : un admis porte déjà la classe et l'année suivantes, un redoublant l'année suivante.
+// Les pièces du jury doivent le montrer dans la classe où il a été jugé, avec la décision de cette année-là. null : il n'y était pas.
+function _anSc(t){ return parseInt(String(t||'').slice(0,4))||0; }
+function _asPropre(t){ const m=/^\s*(\d{4})\s*[-\/–]\s*(\d{4})\s*$/.exec(String(t||'')); return m?m[1]+'-'+m[2]:t; }
+function _ficheEnAnnee(s, as){
+  const voulu=_anSc(as)||_anSc(DB.anneeCourante), sien=_anSc(s.as||s.as_annee)||voulu, cl=parseInt(s.anneeform)||1, st=s.statut_delib||'';
+  const vue=(classe,statut)=>({...s,anneeform:classe,statut_delib:statut||null,date_abandon:null,as:as||DB.anneeCourante});
+  if(sien===voulu){ // sa fiche est sur cette année-là
+    if(_isAbandonne(s)) return s;
+    if((st==='admis'&&cl>1)||(st==='redoublant'&&s.redoublant)) return vue(cl,''); // décision de l'an dernier, qui l'a mis dans cette classe : pas encore jugé cette année
+    return s;
+  }
+  if(sien<voulu) return null; // sorti avant (lauréat, abandon) ou pas encore réinscrit
+  if(sien===voulu+1&&st==='redoublant') return vue(cl,'redoublant');
+  if(sien===voulu+1&&st==='admis') return vue(Math.max(1,cl-1),'admis');
+  const avant=cl-(sien-voulu);
+  if(avant>=(parseInt(s.anneeform_inscription)||1)) return vue(avant,'admis'); // il a avancé depuis
+  return sien===voulu+1&&s.redoublant?vue(cl,'redoublant'):null;
+}
+// Les stagiaires d'une classe devant ce jury : même site, même filière, même année. Une seule règle pour les PV, l'Excel et les listes
+function _stagsClasse(jury, fi, classe, as){
+  const site=String(jury.site_id||'');
+  return (DB.stagiaires||[]).filter(s=>s.fiid==fi.id&&String(s.site_id||'')===site).map(s=>_ficheEnAnnee(s,as||DB.anneeCourante)).filter(s=>s&&parseInt(s.anneeform||1)===classe);
+}
+// Ceux qui sont restés dans une année passée sans décision : ils ne sont pas dans le PV, on le dit
+function _pvOublies(jury, as){
+  const fis=new Set(_filieresJury(jury).map(f=>String(f.id))), site=String(jury.site_id||''), an=_anSc(as||DB.anneeCourante);
+  const l=(DB.stagiaires||[]).filter(s=>fis.has(String(s.fiid))&&String(s.site_id||'')===site&&!_isAbandonne(s)&&s.statut_delib!=='laureat'&&_anSc(s.as||s.as_annee)&&_anSc(s.as||s.as_annee)<an);
+  if(l.length) toast('ℹ️ '+(l.length>1?l.length+' stagiaires sont restés':'1 stagiaire est resté')+' en '+[...new Set(l.map(s=>s.as||s.as_annee))].sort().join(', ')+' sans décision : pas compté'+(l.length>1?'s':'')+' ici. À régler dans « Résultats », en choisissant cette année.','warn',9000);
+}
+// « Mme X » ou « M. X » : on garde le titre écrit dans la liste des membres ; sans titre, « M. »
+function _civilite(n){ const m=/^\s*(M\.|Mr\.?|Mme\.?|Mlle\.?|Monsieur|Madame|Mademoiselle|Dr\.?|Pr\.?)\s+(?=\S)/i.exec(n||''); return m?{titre:m[1],nom:n.slice(m[0].length),dame:/^(mme|mlle|mad)/i.test(m[1])}:{titre:'M.',nom:n||'',dame:false}; }
+
+function _titreNom(n,gras){ const c=_civilite(n); return c.titre+' '+(gras?'<b>'+c.nom+'</b>':c.nom); }
+
+let _pvAuto={corps:'',decisions:''}; // dernier texte rédigé par l'application : tant qu'il n'est pas retouché, il suit la date, les heures et le lieu
+function _textePV(jury){
+  const e=_getEtabEffectif(), annee=_getJuryPrintAnnee(jury.id), {stags}=_getJuryStags(jury.id,annee), reu=_getLastPVReunion(jury.id,'deliberation')||{}, membres=(jury.membres||[]).filter(m=>m.nom), pres=membres.find(m=>m.role==='president');
+  const dame=m=>_civilite(m.nom).dame, qualite=m=>({professionnel:dame(m)?'professionnelle':'professionnel',interne:dame(m)?'formatrice':'formateur'})[m.qualite]||(m.qualite?(dame(m)?'représentante':'représentant')+' de l\'État':''), dire=m=>m.nom+(qualite(m)?' ('+qualite(m)+')':''), pl=(n,s,p)=>n+' '+(n>1?p:s);
+  const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], jour=t=>{ const [a,mo,j]=String(t||'').split('-').map(Number); return a&&mo&&j?{a,t:`le ${j===1?'premier':_enLettres(j)} ${MOIS[mo-1]}`}:null; };
+  const ouv=jour(gv('pv-date-ouv')||jury.date_deliberation), clo=jour(gv('pv-date-clo')), h1=_heureEnLettres(gv('pv-heure-ouv')), h2=_heureEnLettres(gv('pv-heure-clo')), autreJour=clo&&ouv&&gv('pv-date-clo')!==gv('pv-date-ouv');
+  const lieu=gv('pv-lieu').trim().replace(/^Salle\b/,'salle'), convoc=reu.num_convocation||jury.num_convocation||'', dConvoc=reu.date_convocation||jury.date_convocation||'', absents=(reu.absents||jury.absents||'').trim();
+  // Mêmes décisions que dans le PV officiel : celles de « Résultats », sinon la moyenne
+  const juges=stags.map(s=>{ const f=DB.filieres.find(x=>x.id==s.fiid)||{}, fin=(parseInt(s.anneeform)||1)>=(parseInt(f.dur)||2); return {f,fin,decide:!!s.statut_delib||_isAbandonne(s),cat:_pvDecision(s,calcMoyenneGenerale(s.id,fin)||{},fin).cat}; });
+  const nb=t=>juges.filter(t).length, cand=juges.filter(x=>x.cat!=='abandon'), recu=x=>x.cat==='ok'||x.cat==='rachat', admis=nb(recu), laur=nb(x=>x.fin&&recu(x)), rachat=nb(x=>x.cat==='rachat'), redou=nb(x=>x.cat==='ko'), aband=nb(x=>x.cat==='abandon');
+  const parFi={}; cand.forEach(x=>{ const n=x.f.nom||'Autre'; parFi[n]=(parFi[n]||0)+1; });
+  const dont=[laur?pl(laur,'lauréat','lauréats'):'',rachat?rachat+' avec rachat':''].filter(Boolean).join(' et ');
+  const corps=[
+    `${ouv?`L'an ${_enLettres(ouv.a)}, ${ouv.t}`:'Le ……………………'}${h1?' à '+h1:''}, le jury d'examen « ${jury.nom} »${jury.secteur?' (secteur : '+jury.secteur+')':''} s'est réuni au siège de l'établissement ${e.nom||''}${lieu?', '+lieu:''}${convoc?`, sur convocation n° ${convoc}${dConvoc?' du '+_fmtDateLong(dConvoc):''}`:''}${pres?', sous la présidence de '+dire(pres):''}.`,
+    membres.length>(pres?1:0)?`Membres du jury : ${membres.filter(m=>m!==pres).map(dire).join(' ; ')}.`:'',
+    absents&&!/^ras\.?$/i.test(absents)?`Absents : ${absents.replace(/\.$/,'')}.`:'',
+    `${pres&&dame(pres)?'La présidente':'Le président'} a constaté que le jury était régulièrement constitué et a déclaré la séance ouverte. Le jury a examiné les dossiers et les notes ${cand.length?`de ${pl(cand.length,'candidat','candidats')} au titre de l'année de formation ${annee} : ${Object.entries(parFi).map(([n,k])=>n+' ('+k+')').join(', ')}`:`des candidats de l'année de formation ${annee}`}.`,
+    admis||redou?`Après délibération, les résultats arrêtés sont les suivants : ${[pl(admis,'candidat admis','candidats admis')+(dont?', dont '+dont:''),redou?pl(redou,'redoublant','redoublants'):'',aband?pl(aband,'abandon enregistré en cours d\'année','abandons enregistrés en cours d\'année'):''].filter(Boolean).join(' ; ')}.`:'',
+    `L'ordre du jour étant épuisé, la séance a été levée${autreJour?' '+clo.t:''}${h2?' à '+h2:''}. Le présent procès-verbal a été établi pour servir et valoir ce que de droit.`].filter(Boolean).join('\n\n');
+  const decisions=admis||redou?`Le jury ${[admis?'décide de déclarer admis '+pl(admis,'candidat','candidats')+(dont?', dont '+dont:''):'',redou?'prononce le redoublement de '+pl(redou,'candidat','candidats'):''].filter(Boolean).join(', et ')}. La liste nominative est annexée au présent procès-verbal.`:'Le jury arrête les décisions figurant sur la liste nominative annexée au présent procès-verbal.';
+  return {corps,decisions,sans:nb(x=>x.cat==='none'),calcules:nb(x=>!x.decide&&x.cat!=='none'),date:!!ouv,membres:membres.length};
+}
+function genererPVauto(discret){
+  const jury=DB.jurys.find(x=>x.id==gv('pv-jury-id')); if(!jury) return;
+  const retouche=(c,a)=>!!gv(c).trim()&&gv(c)!==a, rc=retouche('pv-corps',_pvAuto.corps), rd=retouche('pv-decisions',_pvAuto.decisions);
+  if(!discret&&(rc||rd)&&!confirm('Vous avez modifié ce texte. Le remplacer par un nouveau texte rédigé à partir des données du jury ?')) return;
+  if(!gv('pv-lieu').trim()) sv('pv-lieu','Salle de délibération');
+  if(!gv('pv-ordre-jour').trim()) sv('pv-ordre-jour','1. Installation du jury\n2. Examen des dossiers et des notes des candidats\n3. Délibération et proclamation des résultats');
+  const t=_textePV(jury); if(!discret||!rc) sv('pv-corps',t.corps); if(!discret||!rd) sv('pv-decisions',t.decisions); _pvAuto={...t,jour:gv('pv-date-ouv')};
+  if(discret) return;
+  if(!t.membres) toast('⚠️ Ce jury n\'a pas encore de membres : ajoutez-les avec « 👥 Membres », puis refaites le texte','warn',9000);
+  else if(!t.date) toast('⚠️ Choisissez la date d\'ouverture : le texte se complète tout seul','warn',8000);
+  else if(t.sans) toast('⚠️ '+(t.sans>1?t.sans+' candidats n\'ont':'1 candidat n\'a')+' ni note ni décision : complétez « Notes » ou « Résultats » avant d\'imprimer','warn',9000);
+  else if(t.calcules) toast('✅ PV rédigé d\'après les moyennes. Les résultats ne sont pas encore validés dans « Résultats »','ok',8000);
+  else toast('✅ PV rédigé — relisez-le avant de l\'imprimer','ok',6000);
+}
+// La date, les heures ou le lieu changent : le texte suit, sauf s'il a été retouché à la main
+function _pvSuivre(champ){
+  if(champ==='ouv'&&gv('pv-date-ouv')&&(!gv('pv-date-clo')||gv('pv-date-clo')<gv('pv-date-ouv')||gv('pv-date-clo')===_pvAuto.jour)) sv('pv-date-clo',gv('pv-date-ouv'));
+  const j=gv('pv-date-ouv'); if(gv('pv-corps')===_pvAuto.corps) genererPVauto(true); _pvAuto.jour=j;
 }
 
 function _buildPVHTML(format='print'){
-  const id=parseInt(gv('pv-jury-id')); if(!id) return '';
-  const jury=DB.jurys.find(x=>x.id==id); if(!jury) return '';
-  const e=_getEtabEffectif();
-  const pv=_getPVData();
-  const fmtD=d=>{if(!d)return'………………………';const p=String(d).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d;};
-  const president=jury.membres.find(m=>m.role==='president')||{};
-  const isWord=format==='word';
-  const fs=isWord?'10pt':'11px';
-
-  const rowsMembres=jury.membres.map((m,i)=>`<tr>
-    <td>${i+1}</td><td><b>${m.nom||'—'}</b></td>
-    <td>${m.qualite==='professionnel'?'Professionnel':m.qualite==='interne'?'Formateur (Interne)':'Représentant de l\'État'}</td>
-    <td>${m.role==='president'?'<b>Président du jury</b>':'Membre'}</td>
-    <td>${m.diplome||'—'}</td>
-  </tr>`).join('');
-
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8">
-  <style>
-    @page{size:A4;margin:18mm 14mm}
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:"Times New Roman",serif;font-size:${fs};color:#000;background:var(--sf);${isWord?'':'padding:4mm'}}
-    .entete{text-align:center;border-bottom:3px double #000;padding-bottom:12px;margin-bottom:16px}
-    .etab-nom{font-size:${isWord?'14pt':'16px'};font-weight:900;text-transform:uppercase;letter-spacing:1px}
-    .etab-sub{font-size:${isWord?'10pt':'11px'};color:var(--tx);margin-top:3px}
-    .titre-pv{font-size:${isWord?'13pt':'14px'};font-weight:900;text-transform:uppercase;text-align:center;letter-spacing:1.5px;margin:16px 0 12px;border:2px solid #000;padding:8px}
-    .info-ligne{display:flex;gap:0;margin-bottom:6px;font-size:${fs}}
-    .info-lbl{font-weight:700;min-width:180px}
-    .section{margin:14px 0 6px;font-size:${isWord?'11pt':'12px'};font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #000;padding-bottom:2px}
-    table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:${isWord?'9pt':'10px'}}
-    th{border:1px solid #000;padding:5px 7px;background:#e0e0e0;font-weight:700;text-align:left}
-    td{border:1px solid #888;padding:4px 7px;vertical-align:top}
-    tr:nth-child(even){background:var(--sf2)}
-    .corps-pv{margin:12px 0;font-size:${fs};line-height:1.8;text-align:justify;white-space:pre-wrap}
-    .sig-zone{display:flex;justify-content:space-between;margin-top:40px;gap:20px}
-    .sig-box{text-align:center;flex:1}
-    .sig-titre{font-size:${isWord?'10pt':'11px'};font-weight:700;text-transform:uppercase}
-    .sig-nom{font-size:${isWord?'9pt':'10px'};margin-top:4px;font-style:italic}
-    .sig-line{border-top:1px solid #000;margin-top:40px;padding-top:4px;font-size:${isWord?'8pt':'9px'};color:#555}
-    .cachet{border:1px dashed #999;width:100px;height:60px;margin:10px auto;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--tx3)}
-    @media print{.no-print{display:none!important}}
-  </style></head><body>
-  ${!isWord?`<div class="no-print" style="margin-bottom:12px;display:flex;gap:8px">
-    <button onclick="window.print()" style="padding:6px 18px;background:#1a1a2e;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:12px">🖨️ Imprimer</button>
-  </div>`:''}
-
-  <div class="entete">
-    ${getEnteteSrc()?`<img src="${getEnteteSrc()}" style="max-height:65px;margin-bottom:6px"><br>`:''}
-    <div class="etab-nom">${e.nom||'Établissement de Formation'}</div>
-    <div class="etab-sub">${e.soustitre||''} — ${e.adresse||''}</div>
-    ${e.tel?`<div class="etab-sub">Tél : ${e.tel}</div>`:''}
-  </div>
-
-  <div class="titre-pv">Procès-Verbal de Délibération du Jury d'Examen</div>
-
-  <div class="info-ligne"><span class="info-lbl">Jury :</span><span><b>${jury.nom}</b></span></div>
-  <div class="info-ligne"><span class="info-lbl">Secteur de formation :</span><span>${jury.secteur||'—'}</span></div>
-  <div class="info-ligne"><span class="info-lbl">Lieu de réunion :</span><span>${pv.lieu||'Salle de délibération'}</span></div>
-  <div class="info-ligne"><span class="info-lbl">Date d'ouverture :</span><span><b>${fmtD(pv.date_ouv)}</b> à <b>${pv.heure_ouv||'09:00'}</b></span></div>
-  <div class="info-ligne"><span class="info-lbl">Date de clôture :</span><span><b>${fmtD(pv.date_clo)}</b> à <b>${pv.heure_clo||'12:00'}</b></span></div>
-
-  ${pv.ordre_jour?`<div class="section">Ordre du jour</div>
-  <div style="margin-bottom:14px;font-size:${fs};line-height:1.7;white-space:pre-wrap">${pv.ordre_jour}</div>`:''}
-
-  <div class="section">Constitution du jury</div>
-  <table>
-    <thead><tr><th>#</th><th>Nom & Prénom</th><th>Qualité</th><th>Rôle</th><th>Diplôme / Grade</th></tr></thead>
-    <tbody>${rowsMembres||'<tr><td colspan="5" style="text-align:center">Aucun membre</td></tr>'}</tbody>
-  </table>
-
-  ${pv.corps?`<div class="section">Déroulement de la séance</div>
-  <div class="corps-pv">${pv.corps}</div>`:''}
-
-  ${pv.decisions?`<div class="section">Décisions du jury</div>
-  <div style="margin:10px 0;font-size:${fs};line-height:1.7;white-space:pre-wrap;border-left:3px solid #000;padding-left:10px">${pv.decisions}</div>`:''}
-
-  ${pv.obs?`<div class="section">Observations</div>
-  <div style="margin:10px 0;font-size:${fs};line-height:1.7;white-space:pre-wrap">${pv.obs}</div>`:''}
-
-  <div class="sig-zone">
-    <div class="sig-box">
-      <div class="sig-titre">Le Président du jury</div>
-      <div class="sig-nom">${president.nom||'—'}</div>
-      <div class="cachet"></div>
-      <div class="sig-line">Signature</div>
-    </div>
-    <div class="sig-box">
-      <div class="sig-titre">Le Directeur de l'établissement</div>
-      <div class="sig-nom">${e.directeur||'—'}</div>
-      <div class="cachet">Cachet officiel</div>
-      <div class="sig-line">Signature & Cachet</div>
-    </div>
-  </div>
-
+  const jury=DB.jurys.find(x=>x.id==gv('pv-jury-id')); if(!jury) return '';
+  const e=_getEtabEffectif(), pv=_getPVData(), reu=_getLastPVReunion(jury.id,'deliberation')||{}, num=reu.num_pv||jury.num_pv||'', membres=(jury.membres||[]).filter(m=>m.nom);
+  const t=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/ ([:;!?»])/g,'&nbsp;$1').replace(/« /g,'«&nbsp;');
+  const par=(x,s='margin:0 0 4pt;text-align:justify')=>t(x).split(/\n+/).filter(l=>l.trim()).map(l=>'<p style="'+s+'">'+l+'</p>').join(''), titre=x=>'<p style="font-weight:bold;text-decoration:underline;margin:7pt 0 2pt;page-break-after:avoid">'+x+'</p>';
+  const jour=(d,h)=>{ const [a,b]=String(h||'').split(':'); return (d?_fmtDateLong(d):'……………………')+(a?' à '+parseInt(a)+' h'+(b&&b!=='00'?' '+b:''):''); }; // « 9 h 30 »
+  const nu='border:none;padding:1pt 6pt 1pt 0;vertical-align:top', c='border:1px solid #000;padding:2pt 6pt;vertical-align:middle', h=c+';background:#e0e0e0;font-weight:bold;text-align:center';
+  const ligne=(m,i)=>{ const f=_civilite(m.nom).dame, q=m.qualite==='professionnel'?(f?'Professionnelle':'Professionnel'):m.qualite==='interne'?(f?'Formatrice':'Formateur'):(f?'Représentante':'Représentant')+' de l\'État'; return '<tr style="height:25pt"><td style="'+c+';text-align:center">'+(i+1)+'</td><td style="'+c+'"><b>'+t(m.nom)+'</b>'+(m.diplome?'<br><span style="font-size:9pt">'+t(m.diplome)+'</span>':'')+'</td><td style="'+c+'">'+q+'</td><td style="'+c+'">'+(m.role==='president'?'<b>'+(f?'Présidente':'Président')+' du jury</b>':'Membre')+'</td><td style="'+c+'">&nbsp;</td></tr>'; };
+  return `<!DOCTYPE html><html dir="ltr"><head><meta charset="UTF-8"><title>PV — ${t(jury.nom)}</title>${_pvStyle(format==='word')}<style>body{font-size:11.5pt;line-height:1.28}@page{margin:12mm 0}</style></head><body>
+  ${_pvEtabHeader(format==='word')}
+  <h1 style="margin:2pt 0 2pt;text-align:center;font-family:'Times New Roman',serif">PROCÈS-VERBAL${num?' N° '+t(num):''}</h1>
+  <h2 style="margin:0 0 6pt;text-align:center;font-family:'Times New Roman',serif">De délibération du jury d'examen${jury.secteur?' — Secteur : '+t(jury.secteur):''}</h2>
+  <table width="100%" style="width:100%;border-collapse:collapse;margin:0;font-size:11pt"><tr><td width="12%" style="${nu}"><b>Jury</b></td><td width="42%" style="${nu}">${t(jury.nom)}</td><td width="12%" style="${nu}"><b>Ouverture</b></td><td width="34%" style="${nu}">${jour(pv.date_ouv,pv.heure_ouv)}</td></tr>
+  <tr><td style="${nu}"><b>Lieu</b></td><td style="${nu}">${t(pv.lieu||'Salle de délibération')}</td><td style="${nu}"><b>Clôture</b></td><td style="${nu}">${jour(pv.date_clo,pv.heure_clo)}</td></tr></table>
+  ${pv.ordre_jour?titre('Ordre du jour')+par(pv.ordre_jour,'margin:0 0 1pt'):''}
+  ${pv.corps?titre('Déroulement de la séance')+par(pv.corps):''}
+  ${pv.decisions?titre('Décisions du jury')+par(pv.decisions):''}
+  ${pv.obs?titre('Observations')+par(pv.obs):''}
+  <div style="page-break-inside:avoid">${titre('Membres du jury et signatures')}
+  <table width="100%" style="width:100%;border-collapse:collapse;margin:0;font-size:10.5pt;page-break-inside:avoid"><tr><td width="6%" style="${h}">N°</td><td width="30%" style="${h}">Nom et prénom</td><td width="20%" style="${h}">Qualité</td><td width="18%" style="${h}">Rôle</td><td width="26%" style="${h}">Signature</td></tr>
+  ${membres.map(ligne).join('')||'<tr><td colspan="5" style="'+c+';text-align:center">Aucun membre</td></tr>'}
+  <tr style="height:46pt"><td colspan="2" style="${c}"><b>${t(e.directeur||'')}</b></td><td colspan="2" style="${c}">Directeur de l'établissement</td><td style="${c};vertical-align:top;text-align:center;font-size:9pt">Cachet et signature</td></tr></table></div>
   </body></html>`;
 }
 
 function imprimerPV(){
-  savePVLocal();
-  const html=_buildPVHTML('print'); if(!html) return;
-  _openPrintWin(html);
+  savePVLocal(true); const html=_buildPVHTML('print'); if(html) _openPrintWin(html);
 }
 
 function exportPVWord(){
-  savePVLocal();
-  const html=_buildPVHTML('word'); if(!html) return;
-  const id=parseInt(gv('pv-jury-id'));
-  const jury=DB.jurys.find(x=>x.id==id);
-  const blob=new Blob(['\ufeff'+html],{type:'application/msword'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=`PV_Jury_${jury?jury.nom.replace(/\s+/g,'_'):'Jury'}_${new Date().toISOString().split('T')[0]}.doc`;
-  a.click();
+  savePVLocal(true); const html=_buildPVHTML('word'); if(!html) return;
+  const jury=DB.jurys.find(x=>x.id==gv('pv-jury-id')); _dlWordHTML(html,'PV_'+(jury?jury.nom:'Jury').replace(/\s+/g,'_'));
 }
 
 // ============================================================
@@ -27421,7 +27387,7 @@ function _absHtmlDoc(e,titre,body){
   <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin-bottom:8px;font-family:'Times New Roman',serif">
     <tr><td style="width:50%;vertical-align:top">
       <div style="font-weight:bold;font-size:11pt">${e.ministere||"Ministère de l'Education Nationale"}</div>
-      <div style="font-size:10pt">Délégation ${e.ville||e.region||'Meknès'}</div>
+      <div style="font-size:10pt">${_efEchap(_delegation())}</div>
       <div style="font-size:10pt;margin-top:4px">${e.nom||''}</div>
     </td><td style="width:50%;text-align:right;vertical-align:top;font-size:10pt">
       <div>Année : <b>${DB.anneeCourante}</b></div>
@@ -29327,6 +29293,7 @@ function rParametres(){
   } : (DB.etab||{});
   const set=(id,v)=>{const el=g(id);if(el)el.value=v||'';}
   set('p-ministere', e.ministere||"Ministère de l'Education Nationale et de la formation Professionnelle");
+  set('p-delegation', _delegation()); window._paramDeleg = true;
   set('p-nom',    e.nom);
   set('p-nom-ar', e.nom_ar||'');
   set('p-sigle',  e.sigle||'');
@@ -30218,11 +30185,11 @@ function envoyerConvocationsJury(juryId){
   const recipients=[];
   membres.forEach(m=>{
     if(!m.nom) return;
-    const form=DB.formateurs.find(f=>(f.nom+' '+f.prenom).toLowerCase()===m.nom.toLowerCase()||f.nom.toLowerCase()===m.nom.toLowerCase());
-    const email=form?.email||m.email||null;
+    const form=DB.formateurs.find(f=>((f.nom||'')+' '+(f.prenom||'')).trim().toLowerCase()===_civilite(m.nom).nom.trim().toLowerCase()||((f.prenom||'')+' '+(f.nom||'')).trim().toLowerCase()===_civilite(m.nom).nom.trim().toLowerCase()||(f.nom||'').toLowerCase()===m.nom.toLowerCase());
+    const email=(m.email||'').trim()||form?.email||null; // l'adresse écrite dans le jury d'abord
     if(email) recipients.push({nom:m.nom,email,role:m.role});
   });
-  if(!recipients.length){toast('Aucun email trouvé — renseignez les emails des formateurs dans leurs fiches.','warn');return;}
+  if(!recipients.length){toast('Aucune adresse email : écrivez-les dans « 👥 Membres », colonne Email.','warn');return;}
   _emailQueue._tpl=_loadEjsCfg('admin').tpl_bul;
   _emailQueue._account='admin';
   _openEmailModal(
@@ -30394,6 +30361,7 @@ async function saveParametres(){
   if(_btnSave){ _btnSave.disabled=true; _btnSave.textContent='⏳ Sauvegarde...'; }
   if(!DB.etab) DB.etab={};
   DB.etab.ministere       = gv('p-ministere') || "Ministère de l'Education Nationale et de la formation Professionnelle";
+  if(window._paramDeleg&&gv('p-delegation').trim()!==_delegation()) DB.etab.delegation = gv('p-delegation').trim(); // vide : on revient au texte de départ
   DB.etab.nom         = gv('p-nom')   || 'EduManager Pro';
   DB.etab.nom_ar      = gv('p-nom-ar')||'';
   DB.etab.sigle       = gv('p-sigle')||'';
@@ -32467,7 +32435,7 @@ function printFicheEffectif(){
   <tbody>${rows}</tbody></table>
   <div style="margin-top:20px;display:flex;justify-content:space-between">
     <div style="text-align:center"><div style="margin-bottom:20px;font-size:9px">Le Directeur / المدير</div><div style="font-size:9px;font-weight:700">${e.directeur||''}</div><div style="border-top:1px solid #333;padding-top:4px;font-size:8px">Signature & Cachet / توقيع وختم</div></div>
-    <div style="text-align:center"><div style="margin-bottom:20px;font-size:9px">Fait à Meknès le ${new Date().toLocaleDateString('fr-MA')}</div></div>
+    <div style="text-align:center"><div style="margin-bottom:20px;font-size:9px">Fait à ${e.ville||'Meknès'} le ${new Date().toLocaleDateString('fr-MA')}</div></div>
   </div>
   <script>window.addEventListener('load',function(){setTimeout(function(){window.print();},400);});<\/script>
   </body></html>`;
@@ -32516,20 +32484,44 @@ function printListeInscrits(defaultMode){
         </select>
       </div>
     </div>
+    <div style="margin-top:10px">${_choixOrdre()}</div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-      <button class="btn btn-print btn-sm" ${defaultMode==='print'?'style="outline:2px solid #fff"':''} onclick="_doListeInscrits('print');closeModal()">🖨️ Imprimer</button>
-      <button class="btn btn-word btn-sm" ${defaultMode==='word'?'style="outline:2px solid #fff"':''} onclick="_doListeInscrits('word');closeModal()">📄 Word</button>
-      <button class="btn btn-excel btn-sm" ${defaultMode==='excel'?'style="outline:2px solid #fff"':''} onclick="_doListeInscrits('excel');closeModal()">📊 Excel</button>
+      <button class="btn btn-print btn-sm" ${defaultMode==='print'?'style="outline:3px solid var(--ac);outline-offset:2px"':''} onclick="_doListeInscrits('print');closeModal()">🖨️ Imprimer</button>
+      <button class="btn btn-word btn-sm" ${defaultMode==='word'?'style="outline:3px solid var(--ac);outline-offset:2px"':''} onclick="_doListeInscrits('word');closeModal()">📄 Word</button>
+      <button class="btn btn-excel btn-sm" ${defaultMode==='excel'?'style="outline:3px solid var(--ac);outline-offset:2px"':''} onclick="_doListeInscrits('excel');closeModal()">📊 Excel</button>
       <button class="btn btn-sm" onclick="closeModal()">Annuler</button>
     </div>
   `);
-  // Si un mode est passé directement, déclencher automatiquement après un court délai
-  if(defaultMode && defaultMode !== 'print'){
-    setTimeout(()=>{ _doListeInscrits(defaultMode); closeModal(); }, 100);
-  }
+  // « Word » et « Excel » partaient aussitôt : ni l'année, ni la filière, ni l'ordre ne pouvaient être choisis
 }
 
 function _anneeLabel(n){return n==1?'1ère A':n==2?'2ème A':n==3?'3ème A':(n+'ème A');}
+// ── État des inscriptions : l'ordre de la liste se choisit avant d'imprimer, et le choix est retenu sur ce poste ──
+function _ordreEtat(){ try{ return localStorage.getItem('etat_ordre')==='ninsc'?'ninsc':'nom'; }catch(e){ return 'nom'; } }
+function _ordreEtatMettre(o){ try{ localStorage.setItem('etat_ordre',o==='ninsc'?'ninsc':'nom'); }catch(e){} }
+function _parNom(a,b){ const c=(x,y)=>String(x||'').trim().localeCompare(String(y||'').trim(),'fr',{sensitivity:'base'}); return c(a.nom,b.nom)||c(a.prenom,b.prenom); }
+function _parNinsc(a,b){ // 2 avant 10, et ceux qui n'ont pas encore de numéro à la fin
+  const x=String(a.ninsc||'').trim(), y=String(b.ninsc||'').trim(); if(!x||!y) return x?-1:y?1:_parNom(a,b);
+  return x.localeCompare(y,'fr',{numeric:true,sensitivity:'base'})||_parNom(a,b);
+}
+function _choixOrdre(){
+  const o=_ordreEtat(), c=(v,t)=>`<label><input type="radio" name="etat-ordre" value="${v}" ${o===v?'checked':''} onchange="_ordreEtatMettre(this.value)"><span>${t}</span></label>`;
+  return `<div class="fg" style="margin:0"><label>Classer les stagiaires</label><div class="ef-ordre">${c('nom','🔤 Par ordre alphabétique')}${c('ninsc','🔢 Par N° d\'inscription')}</div></div>`;
+}
+function choisirEtatInscriptions(){
+  const as=(g('stag-as-filter')||{}).value||DB.anneeCourante||'', fi=DB.filieres.find(f=>f.id==(g('stag-fi-filter')||{}).value);
+  const sites=new Set(DB.stagiaires.filter(s=>(s.as||s.as_annee)===as&&!_isAbandonne(s)&&(!fi||s.fiid==fi.id)).map(s=>String(s.site_id||''))); // le document réunit tous les sites : on le dit
+  showModal(`<h3 style="font-size:16px;margin-bottom:4px">📋 État des inscriptions</h3>
+    <div style="font-size:12.5px;color:var(--tx2);margin-bottom:14px"><b>${fi?_efEchap(fi.nom):'Toutes les filières'}</b>${sites.size>1?', tous les sites':''}, année <b>${_efEchap(as)}</b>. Pour changer, utilisez les filtres en haut de la page Stagiaires.</div>
+    ${_choixOrdre()}
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn btn-print" onclick="closeModal();printEtatInscriptions()">🖨️ Imprimer / PDF</button>
+      <button class="btn btn-word" onclick="closeModal();printEtatInscriptions(true)">📄 Word</button>
+      <button class="btn" onclick="closeModal()">Annuler</button>
+    </div>`);
+}
+// ── La délégation écrite sur les documents : Paramètres → École. Une seule valeur pour tout l'établissement ──
+function _delegation(){ return String((DB.etab&&DB.etab.delegation)||'').trim()||'Délégation Régionale de la Formation Professionnelle Meknès'; }
 
 // ── Construire XLSX formaté via JSZip (inscrits ou lauréats) ──
 function _buildXlsxZip(sheetsData, filename){
@@ -32661,7 +32653,7 @@ function _doListeInscrits(mode){
     if(grF&&String(s.gid)!==String(grF)) return false;
     if(afF&&String(s.anneeform||1)!==afF) return false;
     return true;
-  }).sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+  }).sort(_ordreEtat()==='ninsc'?_parNinsc:_parNom);
 
   if(!stags.length){toast('Aucun stagiaire trouvé.','warn');return;}
 
@@ -32728,14 +32720,13 @@ function _genListeInscritsWord(e, asLabel, grouped){
     const sigle   = e.sigle||'';
     const sect    = fi?fi.secteur||'—':'—';
     const fil     = fi?fi.nom:'—';
-    const deleg   = e.ville||e.region||'Meknes';
     const nomAff  = nomEtab+(sigle&&sigle!==nomEtab?' '+sigle:'');
     return `
     <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin-bottom:4mm">
       <tr>
         <td style="width:48%;vertical-align:top;padding-right:8mm;${S11}">
           <div style="${Sb}">${nomMinistere}</div>
-          <div style="${S11};margin-top:2mm">Délégation ${deleg}</div>
+          <div style="${S11};margin-top:2mm">${_efEchap(_delegation())}</div>
         </td>
         <td style="width:52%;vertical-align:top">
           <table width="100%" cellspacing="0" cellpadding="3" style="border-collapse:collapse">
@@ -32887,14 +32878,13 @@ function _genListeInscritsPrint(e, asLabel, fiF, grouped, stags, toPDF){
     const nomEtab= e.nom||'';
     const sect   = fi?fi.secteur||'—':'—';
     const fil    = fi?fi.nom:'—';
-    const deleg  = e.ville||e.region||'Meknes';
     return `
     <table width="100%" cellspacing="0" cellpadding="0"
            style="border-collapse:collapse;margin-bottom:4mm;font-family:'Times New Roman',Times,serif;font-size:11pt">
       <tr>
         <td style="width:48%;vertical-align:top;padding-right:8mm">
           <div style="font-weight:bold;font-size:11pt">${nomMinistere}</div>
-          <div style="font-size:11pt;margin-top:2mm">Délégation ${deleg}</div>
+          <div style="font-size:11pt;margin-top:2mm">${_efEchap(_delegation())}</div>
         </td>
         <td style="width:52%;vertical-align:top">
           <table width="100%" cellspacing="0" cellpadding="3"
@@ -33088,7 +33078,7 @@ function printEtatSalles(exportWord=false){
     <!-- EN-TÊTE -->
     <div class="entete-min">
       <div class="min-titre">${nomMinistere}</div>
-      <div class="min-deleg">Délégation ${e.ville||'Meknes'}</div>
+      <div class="min-deleg">${_efEchap(_delegation())}</div>
     </div>
     <h1 class="titre-doc">État des Salles & Espaces</h1>
     <div class="sous-titre">${e.nom||'Établissement'} &nbsp;|&nbsp; Imprimé le ${dateImp}</div>
@@ -33106,7 +33096,7 @@ function printEtatSalles(exportWord=false){
     <div class="page-break"></div>
     <div class="entete-min" style="margin-top:0">
       <div class="min-titre">${nomMinistere}</div>
-      <div class="min-deleg">Délégation ${e.ville||'Meknes'}</div>
+      <div class="min-deleg">${_efEchap(_delegation())}</div>
     </div>
     <h1 class="titre-doc">Récapitulatif par Type d'Espace</h1>
     <div class="sous-titre">${e.nom||'Établissement'} &nbsp;|&nbsp; Imprimé le ${dateImp}</div>
@@ -33176,7 +33166,7 @@ function printEtatSalles(exportWord=false){
   <style>${css}</style></head><body>
   <div style="margin-bottom:10px;display:flex;gap:8px">
     <button onclick="window.print()" style="padding:7px 20px;background:#1a1a2e;color:#fff;border:none;border-radius:5px;font-size:12px;cursor:pointer">🖨️ Imprimer / PDF</button>
-    <button onclick="try{window.opener.printEtatSalles(true)}catch(_e){alert('Export Word indisponible depuis cette fenetre.\nFermez-la et utilisez le bouton Export Word de la liste.')}" style="padding:7px 20px;background:#1a6b3c;color:#fff;border:none;border-radius:5px;font-size:12px;cursor:pointer">📄 Exporter Word</button>
+    <button onclick="try{window.opener.printEtatSalles(true)}catch(_e){alert('Export Word indisponible depuis cette fenetre. Fermez-la et utilisez le bouton Export Word de la liste.')}" style="padding:7px 20px;background:#1a6b3c;color:#fff;border:none;border-radius:5px;font-size:12px;cursor:pointer">📄 Exporter Word</button>
   </div>
   ${body}
   <script>window.addEventListener('load',function(){setTimeout(function(){window.print();},500);});<\/script>
@@ -33213,7 +33203,7 @@ function printEtatInscriptions(exportWord=false){
     const stags = DB.stagiaires
       // Les stagiaires déclarés en abandon ne figurent pas sur l'État des inscriptions
       .filter(s => s.fiid==fi.id && !_isAbandonne(s) && (!asFilter||s.as===asFilter||s.as_annee===asFilter))
-      .sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+      .sort(_ordreEtat()==='ninsc'?_parNinsc:_parNom);
     if(!stags.length) return;
 
     const annees = [...new Set(stags.map(s=>s.anneeform||1))].sort();
@@ -33251,7 +33241,7 @@ function printEtatInscriptions(exportWord=false){
       <div class="page">
         <div class="entete-min">
           <div class="min-titre">${nomMinistere}</div>
-          <div class="min-deleg">Délégation ${e.ville||'Meknes'}</div>
+          <div class="min-deleg">${_efEchap(_delegation())}</div>
         </div>
 
         <h1 class="titre-doc">Etat des inscriptions</h1>
@@ -33364,7 +33354,7 @@ function printEtatInscriptions(exportWord=false){
   <style>${css}</style></head><body>
   <div class="barre-actions" style="margin-bottom:10px;display:flex;gap:8px">
     <button onclick="window.print()" style="padding:7px 20px;background:#1a1a2e;color:#fff;border:none;border-radius:5px;font-size:12px;cursor:pointer">🖨️ Imprimer / PDF</button>
-    <button onclick="try{window.opener.printEtatInscriptions(true)}catch(_e){alert('Export Word indisponible depuis cette fenetre.\nFermez-la et utilisez le bouton Export Word de la liste des stagiaires.')}" style="padding:7px 20px;background:#1a6b3c;color:#fff;border:none;border-radius:5px;font-size:12px;cursor:pointer">📄 Exporter Word</button>
+    <button onclick="try{window.opener.printEtatInscriptions(true)}catch(_e){alert('Export Word indisponible depuis cette fenetre. Fermez-la et utilisez le bouton Export Word de la liste des stagiaires.')}" style="padding:7px 20px;background:#1a6b3c;color:#fff;border:none;border-radius:5px;font-size:12px;cursor:pointer">📄 Exporter Word</button>
   </div>
   ${pages}
   <script>window.addEventListener('load',function(){setTimeout(function(){window.print();},500);});<\/script>
@@ -35508,7 +35498,7 @@ function rImpressions(){
           ]},
         {label:'Emploi du temps',desc:'Grille horaire par groupe',icon:'📅',
           actions:[
-            {lbl:'🖨️ Imprimer',fn:`printEtatInscriptions()`}
+            {lbl:'📅 Ouvrir',fn:`go('emploi')`}
           ]},
         {label:'Cahier de suivi',desc:'État d\'avancement des séquences',icon:'📓',
           actions:[
@@ -42148,7 +42138,7 @@ async function importExcel(type, input, upsert=false) {
         if(upsert && SUPA_KEY&&SUPA_KEY.length>=20){
           try{
             const {data:freshStags} = await getSupa().from('stagiaires').select('*').eq('tenant_id',TENANT_ID);
-            if(freshStags) DB.stagiaires = freshStags.map(s=>({...s, as:s.as||s.as_annee}));
+            if(freshStags) DB.stagiaires = freshStags.map(s=>({...s, as:_asPropre(s.as||s.as_annee)}));
           }catch(e){ console.warn('Rechargement stagiaires:', e); }
         }
         save(); rStagiaires();
@@ -44225,6 +44215,14 @@ td.tda .btn,td.tda button{margin-right:4px}
 /* ═══ Téléphone ═══ */
 body:not(.connecte) #mob-bottom-nav{display:none!important}
 @media(max-width:768px){
+  /* une fenêtre ouverte (1000) passe devant la barre du bas, l'assistant et la pastille : ses boutons restent accessibles */
+  #mob-bottom-nav{z-index:990!important}
+  #chatbot-fab{z-index:991!important}
+  #ef-pastille{z-index:992!important}
+  .md-foot{flex-wrap:wrap}
+  #mod-pv .md>div[style*="linear-gradient"]{flex-wrap:wrap}
+  #mod-pv .md>div[style*="linear-gradient"] .btn{margin-left:0!important}
+  #mod-pv .fr{grid-template-columns:1fr 1fr!important} #mod-pv .fr .fg:first-child:nth-last-child(3){grid-column:1/-1}
   .tbl-scroll table{width:max-content!important;min-width:100%!important}
   .topbar>div:first-child{overflow:hidden}
   .topbar>div:last-child{flex:0 0 auto!important}
@@ -44252,6 +44250,11 @@ body:not(.connecte) #mob-bottom-nav{display:none!important}
 }
 /* ═══ Bulletin sur téléphone ═══ */
 @media screen and (max-width:600px){#vw-bulletins .bul-long{display:none!important}#vw-bulletins .bul-bref{display:inline!important}#vw-bulletins thead th{letter-spacing:0!important;word-break:normal!important;overflow-wrap:normal!important;padding-left:2px!important;padding-right:2px!important}}
+/* Deux choix côte à côte, faciles à toucher */
+.ef-ordre{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.fg .ef-ordre label{flex:1 1 210px;display:flex;align-items:center;gap:10px;margin:0;padding:12px 14px;border:2px solid var(--bd);border-radius:10px;cursor:pointer;font-size:14px!important;font-weight:600;text-transform:none!important;letter-spacing:0!important;color:var(--tx)}
+.fg .ef-ordre input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--gr)}
+.fg .ef-ordre label:has(input:checked){border-color:var(--gr)}
 /* Question avec une réponse à taper */
 .ef-question{margin:auto;width:min(520px,calc(100vw - 32px));max-height:90vh;overflow:auto;padding:22px 24px;border:1px solid var(--bd);border-radius:var(--r,14px);background:var(--sf);color:var(--tx);font:inherit}
 .ef-question::backdrop{background:rgba(0,0,0,.6)}
@@ -44259,5 +44262,6 @@ body:not(.connecte) #mob-bottom-nav{display:none!important}
 .ef-question input{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;font-size:15px;color:var(--tx);background:var(--sf2);border:1px solid var(--bd);border-radius:8px}
 .ef-question form>div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 </style>
+<script>document.querySelectorAll('.content .mo').forEach(m=>document.body.appendChild(m));</script>
 </body>
 </html>
